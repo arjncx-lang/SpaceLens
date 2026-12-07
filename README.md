@@ -50,3 +50,13 @@ Most Android storage cleaners and file managers are either bloated with ads, tra
 ```
 
 Requirements: Android SDK (API 35), JDK 17+, Gradle 9.4.1+.
+
+
+---
+
+## FAQ
+
+- **Is SpaceLens a free, open-source SD Maid SE alternative for Android?**
+  Yes. SpaceLens includes a StorageAnalyzer, CorpseFinder (orphaned `Android/data`, `obb`, `media` folders), SystemCleaner, Deduplicator (3-stage SHA-256 duplicate finder), AppCleaner (external caches, Shizuku `pm trim-caches`, and Accessibility automation), AppControl (APK export & app storage breakdown), and Scheduled Cleaner in one offline Kotlin APK with zero ads.
+- **Can SpaceLens show hidden `.dot` files and folder occupancy?**
+  Yes. With All Files Access (`MANAGE_EXTERNAL_STORAGE`), SpaceLens scans hidden dotfiles and folders, displays exact sizes and `%` occupancy bars, and supports multi-select bulk deletion.
