@@ -297,7 +297,7 @@ class MainActivity : AppCompatActivity() {
             showHidden = !showHidden
             btnToggleHidden.text = if (showHidden) "Hidden: ON" else "Hidden: OFF"
             btnToggleHidden.setTextColor(
-                if (showHidden) Color.parseColor("#059669") else Color.parseColor("#64748B")
+                if (showHidden) Color.parseColor("#2D7A6F") else Color.parseColor("#6B6B6B")
             )
             renderCurrentList()
         }
@@ -491,7 +491,7 @@ class MainActivity : AppCompatActivity() {
         for ((view, tabMode) in tabs) {
             val active = tabMode == mode
             view.setBackgroundResource(if (active) R.drawable.bg_pill_active else R.drawable.bg_pill_inactive)
-            view.setTextColor(Color.parseColor(if (active) "#FFFFFF" else "#475569"))
+            view.setTextColor(Color.parseColor(if (active) "#FFFFFF" else "#1A1A1A"))
         }
         renderCurrentList()
     }
@@ -554,15 +554,15 @@ class MainActivity : AppCompatActivity() {
         when (CleanSchedulerService.getMode(this)) {
             1 -> {
                 btnSchedule.text = "Auto: Daily"
-                btnSchedule.setTextColor(Color.parseColor("#059669"))
+                btnSchedule.setTextColor(Color.parseColor("#2D7A6F"))
             }
             2 -> {
                 btnSchedule.text = "Auto: Weekly"
-                btnSchedule.setTextColor(Color.parseColor("#059669"))
+                btnSchedule.setTextColor(Color.parseColor("#2D7A6F"))
             }
             else -> {
                 btnSchedule.text = "Auto"
-                btnSchedule.setTextColor(Color.parseColor("#475569"))
+                btnSchedule.setTextColor(Color.parseColor("#1A1A1A"))
             }
         }
     }
@@ -767,7 +767,7 @@ class MainActivity : AppCompatActivity() {
         for ((view, mode) in chips) {
             val active = mode == filter
             view.setBackgroundResource(if (active) R.drawable.bg_pill_active else R.drawable.bg_pill_inactive)
-            view.setTextColor(Color.parseColor(if (active) "#FFFFFF" else "#475569"))
+            view.setTextColor(Color.parseColor(if (active) "#FFFFFF" else "#1A1A1A"))
         }
         renderCurrentList()
     }
@@ -778,7 +778,7 @@ class MainActivity : AppCompatActivity() {
         btnAutoCleanCache.setTextColor(Color.WHITE)
 
         btnShizukuClean.setTextColor(
-            Color.parseColor(if (ShizukuHelper.hasPermission()) "#059669" else "#2563EB")
+            Color.parseColor(if (ShizukuHelper.hasPermission()) "#2D7A6F" else "#C05621")
         )
     }
 

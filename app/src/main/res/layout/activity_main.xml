@@ -2,18 +2,18 @@
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#FFFFFF">
+    android:background="#FAF8F5">
 
     <LinearLayout
         android:id="@+id/rootLayout"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:orientation="vertical"
-        android:paddingHorizontal="16dp"
+        android:paddingHorizontal="18dp"
         android:paddingTop="12dp"
         android:paddingBottom="10dp">
 
-        <!-- Top Header -->
+        <!-- Editorial Top Bar -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -27,10 +27,10 @@
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="10dp"
                 android:background="@drawable/bg_pill_inactive"
-                android:paddingHorizontal="14dp"
-                android:paddingVertical="7dp"
+                android:paddingHorizontal="12dp"
+                android:paddingVertical="6dp"
                 android:text="Back"
-                android:textColor="#059669"
+                android:textColor="#1A1A1A"
                 android:textSize="12sp"
                 android:textStyle="bold"
                 android:visibility="gone" />
@@ -42,8 +42,8 @@
                 android:layout_weight="1"
                 android:letterSpacing="-0.02"
                 android:text="SpaceLens"
-                android:textColor="#1E293B"
-                android:textSize="23sp"
+                android:textColor="#1A1A1A"
+                android:textSize="22sp"
                 android:textStyle="bold" />
 
             <TextView
@@ -52,11 +52,11 @@
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="6dp"
                 android:background="@drawable/bg_pill_inactive"
-                android:paddingHorizontal="12dp"
-                android:paddingVertical="7dp"
+                android:paddingHorizontal="11dp"
+                android:paddingVertical="6dp"
                 android:text="Auto"
-                android:textColor="#475569"
-                android:textSize="12sp"
+                android:textColor="#1A1A1A"
+                android:textSize="11.5sp"
                 android:textStyle="bold" />
 
             <TextView
@@ -65,24 +65,24 @@
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="6dp"
                 android:background="@drawable/bg_pill_inactive"
-                android:paddingHorizontal="12dp"
-                android:paddingVertical="7dp"
+                android:paddingHorizontal="11dp"
+                android:paddingVertical="6dp"
                 android:text="RAM"
-                android:textColor="#2563EB"
-                android:textSize="12sp"
+                android:textColor="#C05621"
+                android:textSize="11.5sp"
                 android:textStyle="bold" />
 
             <TextView
                 android:id="@+id/btnToggleHidden"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginEnd="8dp"
+                android:layout_marginEnd="6dp"
                 android:background="@drawable/bg_pill_inactive"
-                android:paddingHorizontal="12dp"
-                android:paddingVertical="7dp"
+                android:paddingHorizontal="11dp"
+                android:paddingVertical="6dp"
                 android:text="Hidden: ON"
-                android:textColor="#059669"
-                android:textSize="12sp"
+                android:textColor="#2D7A6F"
+                android:textSize="11.5sp"
                 android:textStyle="bold"
                 android:visibility="gone" />
 
@@ -91,32 +91,34 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:background="@drawable/bg_pill_active"
-                android:paddingHorizontal="15dp"
-                android:paddingVertical="7dp"
+                android:paddingHorizontal="14dp"
+                android:paddingVertical="6dp"
                 android:text="Scan"
                 android:textColor="#FFFFFF"
-                android:textSize="12sp"
+                android:textSize="11.5sp"
                 android:textStyle="bold" />
         </LinearLayout>
 
-        <!-- Hero Storage Card -->
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="#E5E7EB" />
+
+        <!-- Hero Storage Strip (Card-Free Editorial Row) -->
         <LinearLayout
             android:id="@+id/summaryCard"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="@drawable/bg_kid_hero"
             android:gravity="center_vertical"
             android:orientation="horizontal"
-            android:paddingHorizontal="16dp"
-            android:paddingTop="14dp"
-            android:paddingBottom="18dp">
+            android:paddingVertical="14dp">
 
             <ImageView
                 android:id="@+id/ivHeroMascot"
-                android:layout_width="60dp"
-                android:layout_height="60dp"
+                android:layout_width="76dp"
+                android:layout_height="57dp"
                 android:layout_marginEnd="14dp"
-                android:scaleType="centerCrop"
+                android:scaleType="fitCenter"
                 android:src="@drawable/mascot_owl" />
 
             <LinearLayout
@@ -137,8 +139,8 @@
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:text="Checking space..."
-                        android:textColor="#1E293B"
-                        android:textSize="15sp"
+                        android:textColor="#1A1A1A"
+                        android:textSize="14.5sp"
                         android:textStyle="bold" />
 
                     <TextView
@@ -146,8 +148,8 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text=""
-                        android:textColor="#059669"
-                        android:textSize="13sp"
+                        android:textColor="#2D7A6F"
+                        android:textSize="12.5sp"
                         android:textStyle="bold" />
                 </LinearLayout>
 
@@ -155,13 +157,13 @@
                     android:id="@+id/pbStorageUsage"
                     style="?android:attr/progressBarStyleHorizontal"
                     android:layout_width="match_parent"
-                    android:layout_height="9dp"
-                    android:layout_marginTop="8dp"
+                    android:layout_height="6dp"
+                    android:layout_marginTop="7dp"
                     android:layout_marginBottom="6dp"
                     android:max="1000"
                     android:progress="0"
-                    android:progressBackgroundTint="#E2E8F0"
-                    android:progressTint="#10B981" />
+                    android:progressBackgroundTint="#E5E7EB"
+                    android:progressTint="#2D7A6F" />
 
                 <TextView
                     android:id="@+id/tvScanStats"
@@ -170,17 +172,21 @@
                     android:ellipsize="end"
                     android:singleLine="true"
                     android:text="Getting things ready..."
-                    android:textColor="#64748B"
+                    android:textColor="#6B6B6B"
                     android:textSize="11.5sp" />
             </LinearLayout>
         </LinearLayout>
 
-        <!-- DASHBOARD HOME (Spacious 2-Column Kids-Game Pastel Grid) -->
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="#E5E7EB" />
+
+        <!-- DASHBOARD HOME (Card-Free Cave Brain Editorial Sections 01-06) -->
         <ScrollView
             android:id="@+id/dashboardScroll"
             android:layout_width="match_parent"
             android:layout_height="0dp"
-            android:layout_marginTop="12dp"
             android:layout_weight="1"
             android:scrollbars="none">
 
@@ -188,27 +194,26 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:paddingBottom="18dp">
+                android:paddingBottom="16dp">
 
-                <!-- Permissions Setup Card -->
+                <!-- Permissions Notice (Subtle tinted callout, Cave Brain style) -->
                 <LinearLayout
                     android:id="@+id/setupCard"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginBottom="12dp"
-                    android:background="@drawable/bg_kid_peach"
+                    android:layout_marginTop="10dp"
+                    android:layout_marginBottom="6dp"
+                    android:background="@drawable/bg_card"
                     android:orientation="vertical"
-                    android:paddingHorizontal="16dp"
-                    android:paddingTop="14dp"
-                    android:paddingBottom="18dp"
+                    android:padding="12dp"
                     android:visibility="gone">
 
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="Quick Setup"
-                        android:textColor="#C2410C"
-                        android:textSize="14sp"
+                        android:text="Permissions Needed"
+                        android:textColor="#C05621"
+                        android:textSize="13sp"
                         android:textStyle="bold" />
 
                     <LinearLayout
@@ -223,8 +228,8 @@
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:text="Allow file access so we can find hidden junk"
-                            android:textColor="#334155"
+                            android:text="Allow file access to scan hidden junk"
+                            android:textColor="#1A1A1A"
                             android:textSize="12sp" />
 
                         <TextView
@@ -232,8 +237,8 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:background="@drawable/bg_pill_active"
-                            android:paddingHorizontal="14dp"
-                            android:paddingVertical="6dp"
+                            android:paddingHorizontal="12dp"
+                            android:paddingVertical="5dp"
                             android:text="Allow"
                             android:textColor="#FFFFFF"
                             android:textSize="11sp"
@@ -253,7 +258,7 @@
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
                             android:text="Allow app stats to measure heavy apps"
-                            android:textColor="#334155"
+                            android:textColor="#1A1A1A"
                             android:textSize="12sp" />
 
                         <TextView
@@ -261,8 +266,8 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:background="@drawable/bg_pill_active"
-                            android:paddingHorizontal="14dp"
-                            android:paddingVertical="6dp"
+                            android:paddingHorizontal="12dp"
+                            android:paddingVertical="5dp"
                             android:text="Allow"
                             android:textColor="#FFFFFF"
                             android:textSize="11sp"
@@ -281,8 +286,8 @@
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:text="Allow alerts when auto-clean finishes"
-                            android:textColor="#334155"
+                            android:text="Allow alerts for scheduled cleans"
+                            android:textColor="#1A1A1A"
                             android:textSize="12sp" />
 
                         <TextView
@@ -290,8 +295,8 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:background="@drawable/bg_pill_active"
-                            android:paddingHorizontal="14dp"
-                            android:paddingVertical="6dp"
+                            android:paddingHorizontal="12dp"
+                            android:paddingVertical="5dp"
                             android:text="Allow"
                             android:textColor="#FFFFFF"
                             android:textSize="11sp"
@@ -299,357 +304,425 @@
                     </LinearLayout>
                 </LinearLayout>
 
-                <!-- Row 1: Explore Files + Old Leftovers -->
+                <!-- 01 Browse Files -->
                 <LinearLayout
+                    android:id="@+id/cardAnalyzer"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginBottom="9dp"
-                    android:orientation="horizontal">
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingVertical="13dp">
 
-                    <!-- Card 1: StorageAnalyzer -->
+                    <ImageView
+                        android:layout_width="76dp"
+                        android:layout_height="57dp"
+                        android:layout_marginEnd="14dp"
+                        android:scaleType="fitCenter"
+                        android:src="@drawable/mascot_bunny" />
+
                     <LinearLayout
-                        android:id="@+id/cardAnalyzer"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_marginEnd="6dp"
                         android:layout_weight="1"
-                        android:background="@drawable/bg_kid_mint"
-                        android:gravity="center_horizontal"
-                        android:orientation="vertical"
-                        android:paddingHorizontal="10dp"
-                        android:paddingTop="10dp"
-                        android:paddingBottom="14dp">
+                        android:orientation="vertical">
 
-                        <ImageView
-                            android:layout_width="54dp"
-                            android:layout_height="54dp"
-                            android:scaleType="centerCrop"
-                            android:src="@drawable/mascot_owl" />
-
-                        <TextView
+                        <LinearLayout
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="8dp"
-                            android:text="Browse Files"
-                            android:textColor="#064E3B"
-                            android:textSize="15sp"
-                            android:textStyle="bold" />
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginEnd="6dp"
+                                android:text="01"
+                                android:textColor="#C05621"
+                                android:textSize="13sp"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Browse Files"
+                                android:textColor="#1A1A1A"
+                                android:textSize="15.5sp"
+                                android:textStyle="bold" />
+                        </LinearLayout>
 
                         <TextView
                             android:id="@+id/tvCardAnalyzerSub"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="3dp"
-                            android:ellipsize="end"
-                            android:gravity="center"
-                            android:maxLines="2"
-                            android:text="Find big files · Frees space"
-                            android:textColor="#047857"
-                            android:textSize="11sp" />
-
-                        <TextView
-                            android:id="@+id/tvCardAnalyzerSize"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="7dp"
-                            android:background="@drawable/bg_kid_pill_white"
-                            android:paddingHorizontal="12dp"
-                            android:paddingVertical="4dp"
-                            android:text="..."
-                            android:textColor="#059669"
-                            android:textSize="11.5sp"
-                            android:textStyle="bold" />
+                            android:layout_marginTop="2dp"
+                            android:text="Find big files · Frees space"
+                            android:textColor="#6B6B6B"
+                            android:textSize="12sp" />
                     </LinearLayout>
 
-                    <!-- Card 2: CorpseFinder -->
+                    <TextView
+                        android:id="@+id/tvCardAnalyzerSize"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="..."
+                        android:textColor="#2D7A6F"
+                        android:textSize="13sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:background="#E5E7EB" />
+
+                <!-- 02 Remove Leftovers -->
+                <LinearLayout
+                    android:id="@+id/cardCorpses"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingVertical="13dp">
+
+                    <ImageView
+                        android:layout_width="76dp"
+                        android:layout_height="57dp"
+                        android:layout_marginEnd="14dp"
+                        android:scaleType="fitCenter"
+                        android:src="@drawable/mascot_hedgehog" />
+
                     <LinearLayout
-                        android:id="@+id/cardCorpses"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="6dp"
                         android:layout_weight="1"
-                        android:background="@drawable/bg_kid_peach"
-                        android:gravity="center_horizontal"
-                        android:orientation="vertical"
-                        android:paddingHorizontal="10dp"
-                        android:paddingTop="10dp"
-                        android:paddingBottom="14dp">
+                        android:orientation="vertical">
 
-                        <ImageView
-                            android:layout_width="54dp"
-                            android:layout_height="54dp"
-                            android:scaleType="centerCrop"
-                            android:src="@drawable/mascot_hedgehog" />
-
-                        <TextView
+                        <LinearLayout
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="8dp"
-                            android:text="Remove Leftovers"
-                            android:textColor="#7C2D12"
-                            android:textSize="14.5sp"
-                            android:textStyle="bold" />
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginEnd="6dp"
+                                android:text="02"
+                                android:textColor="#C05621"
+                                android:textSize="13sp"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Remove Leftovers"
+                                android:textColor="#1A1A1A"
+                                android:textSize="15.5sp"
+                                android:textStyle="bold" />
+                        </LinearLayout>
 
                         <TextView
                             android:id="@+id/tvCardCorpsesSub"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="3dp"
-                            android:ellipsize="end"
-                            android:gravity="center"
-                            android:maxLines="2"
-                            android:text="Clear old app trails · Tidy"
-                            android:textColor="#C2410C"
-                            android:textSize="11sp" />
-
-                        <TextView
-                            android:id="@+id/tvCardCorpsesSize"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="7dp"
-                            android:background="@drawable/bg_kid_pill_white"
-                            android:paddingHorizontal="12dp"
-                            android:paddingVertical="4dp"
-                            android:text="Tap"
-                            android:textColor="#EA580C"
-                            android:textSize="11.5sp"
-                            android:textStyle="bold" />
+                            android:layout_marginTop="2dp"
+                            android:text="Clear old app trails · Tidy"
+                            android:textColor="#6B6B6B"
+                            android:textSize="12sp" />
                     </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/tvCardCorpsesSize"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Tap"
+                        android:textColor="#C05621"
+                        android:textSize="13sp"
+                        android:textStyle="bold" />
                 </LinearLayout>
 
-                <!-- Row 2: Junk Sweep + App Caches -->
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:background="#E5E7EB" />
+
+                <!-- 03 Clean Junk -->
                 <LinearLayout
+                    android:id="@+id/cardCleaner"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginBottom="9dp"
-                    android:orientation="horizontal">
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingVertical="13dp">
 
-                    <!-- Card 3: SystemCleaner -->
+                    <ImageView
+                        android:layout_width="76dp"
+                        android:layout_height="57dp"
+                        android:layout_marginEnd="14dp"
+                        android:scaleType="fitCenter"
+                        android:src="@drawable/mascot_fox" />
+
                     <LinearLayout
-                        android:id="@+id/cardCleaner"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_marginEnd="6dp"
                         android:layout_weight="1"
-                        android:background="@drawable/bg_kid_butter"
-                        android:gravity="center_horizontal"
-                        android:orientation="vertical"
-                        android:paddingHorizontal="10dp"
-                        android:paddingTop="10dp"
-                        android:paddingBottom="14dp">
+                        android:orientation="vertical">
 
-                        <ImageView
-                            android:layout_width="54dp"
-                            android:layout_height="54dp"
-                            android:scaleType="centerCrop"
-                            android:src="@drawable/mascot_fox" />
-
-                        <TextView
+                        <LinearLayout
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="8dp"
-                            android:text="Clean Junk"
-                            android:textColor="#78350F"
-                            android:textSize="15sp"
-                            android:textStyle="bold" />
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginEnd="6dp"
+                                android:text="03"
+                                android:textColor="#C05621"
+                                android:textSize="13sp"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Clean Junk"
+                                android:textColor="#1A1A1A"
+                                android:textSize="15.5sp"
+                                android:textStyle="bold" />
+                        </LinearLayout>
 
                         <TextView
                             android:id="@+id/tvCardCleanerSub"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="3dp"
-                            android:ellipsize="end"
-                            android:gravity="center"
-                            android:maxLines="2"
-                            android:text="Sweep temp &amp; APKs · Faster"
-                            android:textColor="#B45309"
-                            android:textSize="11sp" />
-
-                        <TextView
-                            android:id="@+id/tvCardCleanerSize"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="7dp"
-                            android:background="@drawable/bg_kid_pill_white"
-                            android:paddingHorizontal="12dp"
-                            android:paddingVertical="4dp"
-                            android:text="Tap"
-                            android:textColor="#D97706"
-                            android:textSize="11.5sp"
-                            android:textStyle="bold" />
+                            android:layout_marginTop="2dp"
+                            android:text="Sweep temp &amp; APKs · Faster"
+                            android:textColor="#6B6B6B"
+                            android:textSize="12sp" />
                     </LinearLayout>
 
-                    <!-- Card 4: AppCleaner -->
+                    <TextView
+                        android:id="@+id/tvCardCleanerSize"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Tap"
+                        android:textColor="#C05621"
+                        android:textSize="13sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:background="#E5E7EB" />
+
+                <!-- 04 Clear Cache -->
+                <LinearLayout
+                    android:id="@+id/cardCache"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingVertical="13dp">
+
+                    <ImageView
+                        android:layout_width="76dp"
+                        android:layout_height="57dp"
+                        android:layout_marginEnd="14dp"
+                        android:scaleType="fitCenter"
+                        android:src="@drawable/mascot_cat" />
+
                     <LinearLayout
-                        android:id="@+id/cardCache"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="6dp"
                         android:layout_weight="1"
-                        android:background="@drawable/bg_kid_sky"
-                        android:gravity="center_horizontal"
-                        android:orientation="vertical"
-                        android:paddingHorizontal="10dp"
-                        android:paddingTop="10dp"
-                        android:paddingBottom="14dp">
+                        android:orientation="vertical">
 
-                        <ImageView
-                            android:layout_width="54dp"
-                            android:layout_height="54dp"
-                            android:scaleType="centerCrop"
-                            android:src="@drawable/mascot_cat" />
-
-                        <TextView
+                        <LinearLayout
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="8dp"
-                            android:text="Clear Cache"
-                            android:textColor="#1E3A8A"
-                            android:textSize="15sp"
-                            android:textStyle="bold" />
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginEnd="6dp"
+                                android:text="04"
+                                android:textColor="#C05621"
+                                android:textSize="13sp"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Clear Cache"
+                                android:textColor="#1A1A1A"
+                                android:textSize="15.5sp"
+                                android:textStyle="bold" />
+                        </LinearLayout>
 
                         <TextView
                             android:id="@+id/tvCardCacheSub"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="3dp"
-                            android:ellipsize="end"
-                            android:gravity="center"
-                            android:maxLines="2"
-                            android:text="Wash app caches · Snappy"
-                            android:textColor="#1D4ED8"
-                            android:textSize="11sp" />
-
-                        <TextView
-                            android:id="@+id/tvCardCacheSize"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="7dp"
-                            android:background="@drawable/bg_kid_pill_white"
-                            android:paddingHorizontal="12dp"
-                            android:paddingVertical="4dp"
-                            android:text="Tap"
-                            android:textColor="#2563EB"
-                            android:textSize="11.5sp"
-                            android:textStyle="bold" />
+                            android:layout_marginTop="2dp"
+                            android:text="Wash app caches · Snappy"
+                            android:textColor="#6B6B6B"
+                            android:textSize="12sp" />
                     </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/tvCardCacheSize"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Tap"
+                        android:textColor="#2D7A6F"
+                        android:textSize="13sp"
+                        android:textStyle="bold" />
                 </LinearLayout>
 
-                <!-- Row 3: Twin Files + My Apps -->
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:background="#E5E7EB" />
+
+                <!-- 05 Delete Duplicates -->
                 <LinearLayout
+                    android:id="@+id/cardDuplicates"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="horizontal">
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingVertical="13dp">
 
-                    <!-- Card 5: Deduplicator -->
+                    <ImageView
+                        android:layout_width="76dp"
+                        android:layout_height="57dp"
+                        android:layout_marginEnd="14dp"
+                        android:scaleType="fitCenter"
+                        android:src="@drawable/mascot_panda" />
+
                     <LinearLayout
-                        android:id="@+id/cardDuplicates"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_marginEnd="6dp"
                         android:layout_weight="1"
-                        android:background="@drawable/bg_kid_lavender"
-                        android:gravity="center_horizontal"
-                        android:orientation="vertical"
-                        android:paddingHorizontal="10dp"
-                        android:paddingTop="10dp"
-                        android:paddingBottom="14dp">
+                        android:orientation="vertical">
 
-                        <ImageView
-                            android:layout_width="54dp"
-                            android:layout_height="54dp"
-                            android:scaleType="centerCrop"
-                            android:src="@drawable/mascot_panda" />
-
-                        <TextView
+                        <LinearLayout
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="8dp"
-                            android:text="Delete Duplicates"
-                            android:textColor="#4C1D95"
-                            android:textSize="14.5sp"
-                            android:textStyle="bold" />
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginEnd="6dp"
+                                android:text="05"
+                                android:textColor="#C05621"
+                                android:textSize="13sp"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Delete Duplicates"
+                                android:textColor="#1A1A1A"
+                                android:textSize="15.5sp"
+                                android:textStyle="bold" />
+                        </LinearLayout>
 
                         <TextView
                             android:id="@+id/tvCardDupSub"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="3dp"
-                            android:ellipsize="end"
-                            android:gravity="center"
-                            android:maxLines="2"
-                            android:text="Delete copies · Saves space"
-                            android:textColor="#6D28D9"
-                            android:textSize="11sp" />
-
-                        <TextView
-                            android:id="@+id/tvCardDupSize"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="7dp"
-                            android:background="@drawable/bg_kid_pill_white"
-                            android:paddingHorizontal="12dp"
-                            android:paddingVertical="4dp"
-                            android:text="Tap"
-                            android:textColor="#7C3AED"
-                            android:textSize="11.5sp"
-                            android:textStyle="bold" />
+                            android:layout_marginTop="2dp"
+                            android:text="Remove twin copies · Saves space"
+                            android:textColor="#6B6B6B"
+                            android:textSize="12sp" />
                     </LinearLayout>
 
-                    <!-- Card 6: AppControl -->
+                    <TextView
+                        android:id="@+id/tvCardDupSize"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Tap"
+                        android:textColor="#2D7A6F"
+                        android:textSize="13sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:background="#E5E7EB" />
+
+                <!-- 06 Manage Apps -->
+                <LinearLayout
+                    android:id="@+id/cardApps"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingVertical="13dp">
+
+                    <ImageView
+                        android:layout_width="76dp"
+                        android:layout_height="57dp"
+                        android:layout_marginEnd="14dp"
+                        android:scaleType="fitCenter"
+                        android:src="@drawable/mascot_owl" />
+
                     <LinearLayout
-                        android:id="@+id/cardApps"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="6dp"
                         android:layout_weight="1"
-                        android:background="@drawable/bg_kid_rose"
-                        android:gravity="center_horizontal"
-                        android:orientation="vertical"
-                        android:paddingHorizontal="10dp"
-                        android:paddingTop="10dp"
-                        android:paddingBottom="14dp">
+                        android:orientation="vertical">
 
-                        <ImageView
-                            android:layout_width="54dp"
-                            android:layout_height="54dp"
-                            android:scaleType="centerCrop"
-                            android:src="@drawable/mascot_bunny" />
-
-                        <TextView
+                        <LinearLayout
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="8dp"
-                            android:text="Manage Apps"
-                            android:textColor="#831843"
-                            android:textSize="15sp"
-                            android:textStyle="bold" />
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginEnd="6dp"
+                                android:text="06"
+                                android:textColor="#C05621"
+                                android:textSize="13sp"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Manage Apps"
+                                android:textColor="#1A1A1A"
+                                android:textSize="15.5sp"
+                                android:textStyle="bold" />
+                        </LinearLayout>
 
                         <TextView
                             android:id="@+id/tvCardAppsSub"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="3dp"
-                            android:ellipsize="end"
-                            android:gravity="center"
-                            android:maxLines="2"
-                            android:text="Spot heavy apps · Manage"
-                            android:textColor="#BE185D"
-                            android:textSize="11sp" />
-
-                        <TextView
-                            android:id="@+id/tvCardAppsSize"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="7dp"
-                            android:background="@drawable/bg_kid_pill_white"
-                            android:paddingHorizontal="12dp"
-                            android:paddingVertical="4dp"
-                            android:text="Tap"
-                            android:textColor="#DB2777"
-                            android:textSize="11.5sp"
-                            android:textStyle="bold" />
+                            android:layout_marginTop="2dp"
+                            android:text="Spot heavy apps · Manage"
+                            android:textColor="#6B6B6B"
+                            android:textSize="12sp" />
                     </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/tvCardAppsSize"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Tap"
+                        android:textColor="#1A1A1A"
+                        android:textSize="13sp"
+                        android:textStyle="bold" />
                 </LinearLayout>
             </LinearLayout>
         </ScrollView>
@@ -685,7 +758,7 @@
                         android:layout_marginEnd="6dp"
                         android:background="@drawable/bg_pill_active"
                         android:paddingHorizontal="14dp"
-                        android:paddingVertical="7dp"
+                        android:paddingVertical="6dp"
                         android:text="Folders"
                         android:textColor="#FFFFFF"
                         android:textSize="12sp"
@@ -698,9 +771,9 @@
                         android:layout_marginEnd="6dp"
                         android:background="@drawable/bg_pill_inactive"
                         android:paddingHorizontal="14dp"
-                        android:paddingVertical="7dp"
+                        android:paddingVertical="6dp"
                         android:text="Types"
-                        android:textColor="#475569"
+                        android:textColor="#1A1A1A"
                         android:textSize="12sp"
                         android:textStyle="bold" />
 
@@ -711,9 +784,9 @@
                         android:layout_marginEnd="6dp"
                         android:background="@drawable/bg_pill_inactive"
                         android:paddingHorizontal="14dp"
-                        android:paddingVertical="7dp"
+                        android:paddingVertical="6dp"
                         android:text="Biggest"
-                        android:textColor="#475569"
+                        android:textColor="#1A1A1A"
                         android:textSize="12sp"
                         android:textStyle="bold" />
 
@@ -723,24 +796,23 @@
                         android:layout_height="wrap_content"
                         android:background="@drawable/bg_pill_inactive"
                         android:paddingHorizontal="14dp"
-                        android:paddingVertical="7dp"
+                        android:paddingVertical="6dp"
                         android:text="Hidden"
-                        android:textColor="#475569"
+                        android:textColor="#1A1A1A"
                         android:textSize="12sp"
                         android:textStyle="bold" />
                 </LinearLayout>
             </HorizontalScrollView>
 
-            <!-- Cache Automation Bar -->
+            <!-- Cache Bar -->
             <LinearLayout
                 android:id="@+id/cacheActionBar"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="8dp"
-                android:background="@drawable/bg_card"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
-                android:padding="10dp"
+                android:paddingVertical="6dp"
                 android:visibility="gone">
 
                 <TextView
@@ -753,8 +825,8 @@
                     android:gravity="center"
                     android:paddingVertical="8dp"
                     android:text="Ext Cache"
-                    android:textColor="#1E293B"
-                    android:textSize="11sp"
+                    android:textColor="#1A1A1A"
+                    android:textSize="11.5sp"
                     android:textStyle="bold" />
 
                 <TextView
@@ -767,21 +839,21 @@
                     android:gravity="center"
                     android:paddingVertical="8dp"
                     android:text="Shizuku Trim"
-                    android:textColor="#2563EB"
-                    android:textSize="11sp"
+                    android:textColor="#2D7A6F"
+                    android:textSize="11.5sp"
                     android:textStyle="bold" />
 
                 <TextView
                     android:id="@+id/btnAutoCleanCache"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1.1"
+                    android:layout_weight="1"
                     android:background="@drawable/bg_pill_active"
                     android:gravity="center"
                     android:paddingVertical="8dp"
-                    android:text="Auto-Clean"
+                    android:text="Trim All"
                     android:textColor="#FFFFFF"
-                    android:textSize="11sp"
+                    android:textSize="11.5sp"
                     android:textStyle="bold" />
             </LinearLayout>
 
@@ -816,7 +888,7 @@
                     android:paddingHorizontal="14dp"
                     android:paddingVertical="6dp"
                     android:text="My Apps"
-                    android:textColor="#475569"
+                    android:textColor="#1A1A1A"
                     android:textSize="11.5sp"
                     android:textStyle="bold" />
 
@@ -828,22 +900,19 @@
                     android:paddingHorizontal="14dp"
                     android:paddingVertical="6dp"
                     android:text="System"
-                    android:textColor="#475569"
+                    android:textColor="#1A1A1A"
                     android:textSize="11.5sp"
                     android:textStyle="bold" />
             </LinearLayout>
 
-            <!-- Live RAM Banner (visible in Live RAM section) -->
+            <!-- Live RAM Editorial Strip -->
             <LinearLayout
                 android:id="@+id/ramStatusBar"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="8dp"
-                android:background="@drawable/bg_kid_sky"
                 android:orientation="vertical"
-                android:paddingHorizontal="14dp"
-                android:paddingTop="12dp"
-                android:paddingBottom="16dp"
+                android:paddingVertical="8dp"
                 android:visibility="gone">
 
                 <LinearLayout
@@ -858,7 +927,7 @@
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:text="Reading live memory..."
-                        android:textColor="#1E3A8A"
+                        android:textColor="#1A1A1A"
                         android:textSize="14sp"
                         android:textStyle="bold" />
 
@@ -880,21 +949,27 @@
                     android:id="@+id/pbRamUsage"
                     style="?android:attr/progressBarStyleHorizontal"
                     android:layout_width="match_parent"
-                    android:layout_height="8dp"
-                    android:layout_marginTop="8dp"
+                    android:layout_height="6dp"
+                    android:layout_marginTop="7dp"
                     android:layout_marginBottom="5dp"
                     android:max="1000"
                     android:progress="0"
-                    android:progressBackgroundTint="#DBEAFE"
-                    android:progressTint="#2563EB" />
+                    android:progressBackgroundTint="#E5E7EB"
+                    android:progressTint="#C05621" />
 
                 <TextView
                     android:id="@+id/tvRamSub"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="Live refresh every 2s · Tap any app to Force Stop"
-                    android:textColor="#1D4ED8"
-                    android:textSize="11sp" />
+                    android:textColor="#6B6B6B"
+                    android:textSize="11.5sp" />
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:layout_marginTop="8dp"
+                    android:background="#E5E7EB" />
             </LinearLayout>
 
             <!-- Search Box -->
@@ -902,14 +977,14 @@
                 android:id="@+id/etSearch"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:background="@drawable/bg_card"
+                android:background="@drawable/bg_pill_inactive"
                 android:hint="Search..."
                 android:inputType="text"
                 android:maxLines="1"
-                android:paddingHorizontal="16dp"
-                android:paddingVertical="10dp"
-                android:textColor="#1E293B"
-                android:textColorHint="#94A3B8"
+                android:paddingHorizontal="14dp"
+                android:paddingVertical="9dp"
+                android:textColor="#1A1A1A"
+                android:textColorHint="#9CA3AF"
                 android:textSize="13sp" />
 
             <!-- Breadcrumb / Select All Row -->
@@ -930,7 +1005,7 @@
                     android:paddingHorizontal="12dp"
                     android:paddingVertical="5dp"
                     android:text="Up"
-                    android:textColor="#059669"
+                    android:textColor="#1A1A1A"
                     android:textSize="12sp"
                     android:textStyle="bold"
                     android:visibility="gone" />
@@ -943,7 +1018,7 @@
                     android:ellipsize="start"
                     android:singleLine="true"
                     android:text="/storage/emulated/0"
-                    android:textColor="#64748B"
+                    android:textColor="#6B6B6B"
                     android:textSize="12sp" />
 
                 <TextView
@@ -955,7 +1030,7 @@
                     android:paddingHorizontal="12dp"
                     android:paddingVertical="5dp"
                     android:text="Select All"
-                    android:textColor="#334155"
+                    android:textColor="#1A1A1A"
                     android:textSize="11.5sp"
                     android:textStyle="bold"
                     android:visibility="gone" />
@@ -979,7 +1054,7 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:text="0 selected"
-                    android:textColor="#1E293B"
+                    android:textColor="#1A1A1A"
                     android:textSize="13sp"
                     android:textStyle="bold" />
 
@@ -992,7 +1067,7 @@
                     android:paddingHorizontal="10dp"
                     android:paddingVertical="5dp"
                     android:text="All"
-                    android:textColor="#059669"
+                    android:textColor="#2D7A6F"
                     android:textSize="12sp"
                     android:textStyle="bold" />
 
@@ -1004,7 +1079,7 @@
                     android:paddingHorizontal="8dp"
                     android:paddingVertical="5dp"
                     android:text="Cancel"
-                    android:textColor="#64748B"
+                    android:textColor="#6B6B6B"
                     android:textSize="12sp"
                     android:textStyle="bold" />
 
@@ -1013,7 +1088,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:background="@drawable/bg_pill_active"
-                    android:backgroundTint="#EF4444"
+                    android:backgroundTint="#C05621"
                     android:paddingHorizontal="14dp"
                     android:paddingVertical="6dp"
                     android:text="Delete"
@@ -1022,7 +1097,7 @@
                     android:textStyle="bold" />
             </LinearLayout>
 
-            <!-- Empty / All-Clean Cute Mascot State -->
+            <!-- Empty / All-Clean Vintage Comic State -->
             <LinearLayout
                 android:id="@+id/emptyStateLayout"
                 android:layout_width="match_parent"
@@ -1035,10 +1110,10 @@
 
                 <ImageView
                     android:id="@+id/ivEmptyMascot"
-                    android:layout_width="112dp"
-                    android:layout_height="112dp"
+                    android:layout_width="160dp"
+                    android:layout_height="120dp"
                     android:layout_marginBottom="14dp"
-                    android:scaleType="centerCrop"
+                    android:scaleType="fitCenter"
                     android:src="@drawable/mascot_bunny" />
 
                 <TextView
@@ -1046,7 +1121,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="All tidy!"
-                    android:textColor="#1E293B"
+                    android:textColor="#1A1A1A"
                     android:textSize="18sp"
                     android:textStyle="bold" />
 
@@ -1054,10 +1129,10 @@
                     android:id="@+id/tvEmptySub"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp"
+                    android:layout_marginTop="5dp"
                     android:gravity="center"
                     android:text="Nothing left to clean here."
-                    android:textColor="#64748B"
+                    android:textColor="#6B6B6B"
                     android:textSize="13sp" />
             </LinearLayout>
 
@@ -1066,7 +1141,7 @@
                 android:id="@+id/recyclerView"
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
-                android:layout_marginTop="8dp"
+                android:layout_marginTop="6dp"
                 android:layout_weight="1"
                 android:clipToPadding="false"
                 android:paddingBottom="12dp" />

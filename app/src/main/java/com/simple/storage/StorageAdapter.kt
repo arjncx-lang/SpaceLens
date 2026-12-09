@@ -392,8 +392,8 @@ class StorageAdapter(
                     tvHiddenBadge.visibility = if (n.isHidden) View.VISIBLE else View.GONE
                     if (n.isHidden) {
                         tvHiddenBadge.text = "HIDDEN"
-                        tvHiddenBadge.setTextColor(Color.parseColor("#EA580C"))
-                        tvHiddenBadge.setBackgroundColor(Color.parseColor("#FFF7ED"))
+                        tvHiddenBadge.setTextColor(Color.parseColor("#C05621"))
+                        tvHiddenBadge.setBackgroundColor(Color.parseColor("#F0EBE5"))
                     }
                     tvSize.text = StorageScanner.formatBytes(n.sizeBytes)
 
@@ -521,8 +521,8 @@ class StorageAdapter(
                     val pct = (a.totalBytes.toDouble() / denom.toDouble()) * 100.0
                     tvPercent.text = String.format(Locale.US, "%.0f%%", pct)
                     pbOccupancy.progress = (pct * 10.0).toInt().coerceIn(0, 1000)
-                    pbOccupancy.progressTintList = ColorStateList.valueOf(Color.parseColor("#8B5CF6"))
-                    tvPercent.setTextColor(Color.parseColor("#8B5CF6"))
+                    pbOccupancy.progressTintList = ColorStateList.valueOf(Color.parseColor("#6D28D9"))
+                    tvPercent.setTextColor(Color.parseColor("#6D28D9"))
 
                     tvSubtitle.text = "App ${StorageScanner.formatBytes(a.appBytes)}  •  Data ${StorageScanner.formatBytes(a.dataBytes)}  •  Cache ${StorageScanner.formatBytes(a.cacheBytes)}"
                 }
@@ -532,8 +532,8 @@ class StorageAdapter(
                     tvHiddenBadge.visibility = if (r.hasActivities) View.VISIBLE else View.GONE
                     if (r.hasActivities) {
                         tvHiddenBadge.text = "ACTIVE"
-                        tvHiddenBadge.setTextColor(Color.parseColor("#059669"))
-                        tvHiddenBadge.setBackgroundColor(Color.parseColor("#ECFDF5"))
+                        tvHiddenBadge.setTextColor(Color.parseColor("#2D7A6F"))
+                        tvHiddenBadge.setBackgroundColor(Color.parseColor("#F0EBE5"))
                     }
                     ivIcon.tag = null
                     val appPad = (4 * context.resources.displayMetrics.density).toInt()
@@ -579,9 +579,9 @@ class StorageAdapter(
             pbOccupancy.progress = (pct * 10.0).toInt().coerceIn(0, 1000)
 
             val barColor = when {
-                pct >= 45.0 -> Color.parseColor("#EF4444")
-                pct >= 18.0 -> Color.parseColor("#F59E0B")
-                else -> Color.parseColor("#10B981")
+                pct >= 45.0 -> Color.parseColor("#C05621")
+                pct >= 18.0 -> Color.parseColor("#D97706")
+                else -> Color.parseColor("#2D7A6F")
             }
             pbOccupancy.progressTintList = ColorStateList.valueOf(barColor)
             tvPercent.setTextColor(barColor)
