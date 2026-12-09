@@ -69,6 +69,8 @@ class MainActivity : AppCompatActivity() {
     private lateinit var tvFreeSpace: TextView
     private lateinit var pbStorageUsage: VintageVialBarView
     private lateinit var tvScanStats: TextView
+    private lateinit var tvSmartTip: TextView
+    private var smartTipTarget: TabMode? = null
 
     private lateinit var emptyStateLayout: LinearLayout
     private lateinit var ivEmptyMascot: ImageView
@@ -187,6 +189,10 @@ class MainActivity : AppCompatActivity() {
         tvFreeSpace = findViewById(R.id.tvFreeSpace)
         pbStorageUsage = findViewById(R.id.pbStorageUsage)
         tvScanStats = findViewById(R.id.tvScanStats)
+        tvSmartTip = findViewById(R.id.tvSmartTip)
+        tvSmartTip.setOnClickListener {
+            smartTipTarget?.let { openTool(it) }
+        }
 
         emptyStateLayout = findViewById(R.id.emptyStateLayout)
         ivEmptyMascot = findViewById(R.id.ivEmptyMascot)
@@ -596,6 +602,7 @@ class MainActivity : AppCompatActivity() {
         cleanerComputed = false
         cacheComputed = false
         tvScanStats.text = "Scanning storage..."
+        bottleStorage.setScanning(true)
         startHeroFloat(scanning = true)
 
         executor.execute {
@@ -631,6 +638,7 @@ class MainActivity : AppCompatActivity() {
                 }
                 updateSummaryCard(result)
                 updateDashboardBadges()
+                bottleStorage.setScanning(false)
                 startHeroFloat(scanning = false)
                 celebrateHeroMascot()
                 sparkleBurstView.burst()
@@ -650,6 +658,34 @@ class MainActivity : AppCompatActivity() {
         tvCardCacheSize.text = if (cacheComputed) StorageScanner.formatBytes(totalCache) else "Tap"
         tvCardDupSize.text = if (duplicatesComputed) StorageScanner.formatBytes(duplicateGroups.sumOf { it.wastedBytes }) else "Scan"
         tvCardAppsSize.text = if (appItems.isNotEmpty()) "${appItems.size} apps" else "Tap"
+
+        // Smart suggestion only when something useful is worth clearing
+        val corpseBytes = if (corpsesComputed) corpseItems.sumOf { it.sizeBytes } else 0L
+        val cleanerBytes = if (cleanerComputed) cleanerItems.sumOf { it.sizeBytes } else 0L
+        when {
+            totalCache > 20L * 1024L * 1024L -> {
+                smartTipTarget = TabMode.CACHE
+                tvSmartTip.text = "Tip: ${StorageScanner.formatBytes(totalCache)} of app cache ready to clear →"
+                tvSmartTip.setTextColor(Color.parseColor("#2563EB"))
+                tvSmartTip.visibility = View.VISIBLE
+            }
+            cleanerBytes > 5L * 1024L * 1024L -> {
+                smartTipTarget = TabMode.CLEANER
+                tvSmartTip.text = "Tip: ${cleanerItems.size} junk items (${StorageScanner.formatBytes(cleanerBytes)}) to sweep →"
+                tvSmartTip.setTextColor(Color.parseColor("#C05621"))
+                tvSmartTip.visibility = View.VISIBLE
+            }
+            corpseBytes > 2L * 1024L * 1024L -> {
+                smartTipTarget = TabMode.CORPSES
+                tvSmartTip.text = "Tip: ${corpseItems.size} old leftovers (${StorageScanner.formatBytes(corpseBytes)}) to remove →"
+                tvSmartTip.setTextColor(Color.parseColor("#C05621"))
+                tvSmartTip.visibility = View.VISIBLE
+            }
+            else -> {
+                smartTipTarget = null
+                tvSmartTip.visibility = View.GONE
+            }
+        }
     }
 
     private fun computeDuplicatesAsync() {
@@ -754,8 +790,8 @@ class MainActivity : AppCompatActivity() {
         tvFreeSpace.text = "${StorageScanner.formatBytes(r.freeDeviceBytes)} free"
         val targetProgress = (pct * 10.0).toInt().coerceIn(0, 1000)
         val vialColor = when {
-            pct >= 78.0 -> Color.parseColor("#C05621")
-            pct >= 55.0 -> Color.parseColor("#D97706")
+            pct >= 80.0 -> Color.parseColor("#C05621")
+            pct >= 62.0 -> Color.parseColor("#D97706")
             else -> Color.parseColor("#2D7A6F")
         }
         pbStorageUsage.setVialProgress(targetProgress, vialColor)
@@ -1370,7 +1406,8 @@ class MainActivity : AppCompatActivity() {
                         isBusy = false
                         celebrateHeroMascot()
                         sparkleBurstView.burst()
-                        Toast.makeText(this, "Deleted $deleted item(s)", Toast.LENGTH_SHORT).show()
+                        val freedStr = StorageScanner.formatBytes(totalBytes)
+                        Toast.makeText(this, "Yay! Cleared $freedStr of space ($deleted items)", Toast.LENGTH_LONG).show()
                         startScan()
                     }
                 }
@@ -1414,7 +1451,11 @@ class MainActivity : AppCompatActivity() {
                             StorageScanner.formatBytes(snap.totalBytes),
                             pct
                         )
-                        val ramColor = Color.parseColor("#C05621")
+                        val ramColor = when {
+                            pct >= 80.0 -> Color.parseColor("#C05621")
+                            pct >= 62.0 -> Color.parseColor("#D97706")
+                            else -> Color.parseColor("#2563EB")
+                        }
                         pbRamUsage.setVialProgress((pct * 10.0).toInt().coerceIn(0, 1000), ramColor)
                         bottleRam.setProgress((pct / 100.0).toFloat(), isRam = true, animate = true)
                         btnGrantShizukuRam.visibility = if (snap.shizukuGranted) View.GONE else View.VISIBLE

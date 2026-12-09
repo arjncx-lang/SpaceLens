@@ -48,26 +48,48 @@ class CartoonBottleView @JvmOverloads constructor(
         bottleBitmap = BitmapFactory.decodeResource(resources, R.drawable.bottle_frame)
     }
 
+    private var isScanning = false
+
+    fun setScanning(scanning: Boolean) {
+        if (isScanning == scanning) return
+        isScanning = scanning
+        if (scanning) {
+            startWave()
+            animate().rotation(-4f).setDuration(320L).withEndAction {
+                if (isScanning) rockBottle(4f)
+            }.start()
+        } else {
+            animate().cancel()
+            animate().rotation(0f).setDuration(260L).start()
+        }
+    }
+
+    private fun rockBottle(targetDeg: Float) {
+        if (!isScanning) return
+        animate().rotation(targetDeg).setDuration(420L).withEndAction {
+            if (isScanning) rockBottle(-targetDeg)
+        }.start()
+    }
+
     fun setProgress(fraction: Float, isRam: Boolean = false, animate: Boolean = true) {
         val clamped = fraction.coerceIn(0.05f, 0.96f)
         when {
-            isRam && clamped >= 0.72f -> {
+            clamped >= 0.80f -> {
+                // High / danger only -> terracotta red
                 liquidColor = Color.parseColor("#C05621")
                 liquidHighlightColor = Color.parseColor("#E07A47")
             }
-            isRam -> {
-                liquidColor = Color.parseColor("#C05621")
-                liquidHighlightColor = Color.parseColor("#E07A47")
-            }
-            clamped >= 0.78f -> {
-                liquidColor = Color.parseColor("#C05621")
-                liquidHighlightColor = Color.parseColor("#E07A47")
-            }
-            clamped >= 0.55f -> {
+            clamped >= 0.62f -> {
                 liquidColor = Color.parseColor("#D97706")
                 liquidHighlightColor = Color.parseColor("#F59E0B")
             }
+            isRam -> {
+                // Healthy RAM -> calm classic blue
+                liquidColor = Color.parseColor("#2563EB")
+                liquidHighlightColor = Color.parseColor("#60A5FA")
+            }
             else -> {
+                // Healthy storage -> calm sage green
                 liquidColor = Color.parseColor("#2D7A6F")
                 liquidHighlightColor = Color.parseColor("#4CA699")
             }
@@ -105,6 +127,9 @@ class CartoonBottleView @JvmOverloads constructor(
     }
 
     fun stopWave() {
+        isScanning = false
+        animate().cancel()
+        rotation = 0f
         waveAnimator?.cancel()
         waveAnimator = null
         levelAnimator?.cancel()
