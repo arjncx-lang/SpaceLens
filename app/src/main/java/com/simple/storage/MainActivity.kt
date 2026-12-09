@@ -64,10 +64,10 @@ class MainActivity : AppCompatActivity() {
     private lateinit var btnToggleHidden: TextView
     private lateinit var btnRescan: TextView
 
-    private lateinit var ivHeroMascot: ImageView
+    private lateinit var bottleStorage: CartoonBottleView
     private lateinit var tvDeviceSummary: TextView
     private lateinit var tvFreeSpace: TextView
-    private lateinit var pbStorageUsage: ProgressBar
+    private lateinit var pbStorageUsage: VintageVialBarView
     private lateinit var tvScanStats: TextView
 
     private lateinit var emptyStateLayout: LinearLayout
@@ -112,9 +112,10 @@ class MainActivity : AppCompatActivity() {
     private lateinit var filterAppsSystem: TextView
 
     private lateinit var ramStatusBar: LinearLayout
+    private lateinit var bottleRam: CartoonBottleView
     private lateinit var tvRamSummary: TextView
     private lateinit var btnGrantShizukuRam: TextView
-    private lateinit var pbRamUsage: ProgressBar
+    private lateinit var pbRamUsage: VintageVialBarView
     private lateinit var tvRamSub: TextView
 
     private lateinit var etSearch: EditText
@@ -181,7 +182,7 @@ class MainActivity : AppCompatActivity() {
         btnToggleHidden = findViewById(R.id.btnToggleHidden)
         btnRescan = findViewById(R.id.btnRescan)
 
-        ivHeroMascot = findViewById(R.id.ivHeroMascot)
+        bottleStorage = findViewById(R.id.bottleStorage)
         tvDeviceSummary = findViewById(R.id.tvDeviceSummary)
         tvFreeSpace = findViewById(R.id.tvFreeSpace)
         pbStorageUsage = findViewById(R.id.pbStorageUsage)
@@ -227,6 +228,7 @@ class MainActivity : AppCompatActivity() {
         filterAppsSystem = findViewById(R.id.filterAppsSystem)
 
         ramStatusBar = findViewById(R.id.ramStatusBar)
+        bottleRam = findViewById(R.id.bottleRam)
         tvRamSummary = findViewById(R.id.tvRamSummary)
         btnGrantShizukuRam = findViewById(R.id.btnGrantShizukuRam)
         pbRamUsage = findViewById(R.id.pbRamUsage)
@@ -356,6 +358,8 @@ class MainActivity : AppCompatActivity() {
     override fun onPause() {
         stopRamPolling()
         heroFloatAnim?.cancel()
+        bottleStorage.stopWave()
+        bottleRam.stopWave()
         stopEmptyFloat()
         sparkleBurstView.cancelBurst()
         super.onPause()
@@ -364,6 +368,8 @@ class MainActivity : AppCompatActivity() {
     override fun onDestroy() {
         stopRamPolling()
         heroFloatAnim?.cancel()
+        bottleStorage.stopWave()
+        bottleRam.stopWave()
         stopEmptyFloat()
         sparkleBurstView.cancelBurst()
         super.onDestroy()
@@ -747,11 +753,13 @@ class MainActivity : AppCompatActivity() {
         )
         tvFreeSpace.text = "${StorageScanner.formatBytes(r.freeDeviceBytes)} free"
         val targetProgress = (pct * 10.0).toInt().coerceIn(0, 1000)
-        ObjectAnimator.ofInt(pbStorageUsage, "progress", pbStorageUsage.progress, targetProgress).apply {
-            duration = 550L
-            interpolator = DecelerateInterpolator()
-            start()
+        val vialColor = when {
+            pct >= 78.0 -> Color.parseColor("#C05621")
+            pct >= 55.0 -> Color.parseColor("#D97706")
+            else -> Color.parseColor("#2D7A6F")
         }
+        pbStorageUsage.setVialProgress(targetProgress, vialColor)
+        bottleStorage.setProgress((pct / 100.0).toFloat(), isRam = false, animate = true)
 
         val systemAndApps = (used - r.scannedBytes).coerceAtLeast(0L)
         tvScanStats.text = "Files ${StorageScanner.formatBytes(r.scannedBytes)}  •  Hidden ${StorageScanner.formatBytes(r.hiddenBytes)}  •  Apps+OS ${StorageScanner.formatBytes(systemAndApps)}"
@@ -1406,7 +1414,9 @@ class MainActivity : AppCompatActivity() {
                             StorageScanner.formatBytes(snap.totalBytes),
                             pct
                         )
-                        pbRamUsage.progress = (pct * 10.0).toInt().coerceIn(0, 1000)
+                        val ramColor = Color.parseColor("#C05621")
+                        pbRamUsage.setVialProgress((pct * 10.0).toInt().coerceIn(0, 1000), ramColor)
+                        bottleRam.setProgress((pct / 100.0).toFloat(), isRam = true, animate = true)
                         btnGrantShizukuRam.visibility = if (snap.shizukuGranted) View.GONE else View.VISIBLE
                         tvRamSub.text = if (snap.shizukuGranted) {
                             "${StorageScanner.formatBytes(snap.availBytes)} free · ${snap.processes.size} processes live (2s)"
@@ -1426,12 +1436,14 @@ class MainActivity : AppCompatActivity() {
     private fun startRamPolling() {
         if (ramPollingActive) return
         ramPollingActive = true
+        bottleRam.startWave()
         ramHandler.removeCallbacks(ramPollRunnable)
         ramHandler.post(ramPollRunnable)
     }
 
     private fun stopRamPolling() {
         ramPollingActive = false
+        bottleRam.stopWave()
         ramHandler.removeCallbacks(ramPollRunnable)
     }
 
@@ -1504,10 +1516,11 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun startHeroFloat(scanning: Boolean) {
+        bottleStorage.startWave()
         heroFloatAnim?.cancel()
         val dp = resources.displayMetrics.density
-        val delta = if (scanning) 5f * dp else 3f * dp
-        heroFloatAnim = ObjectAnimator.ofFloat(ivHeroMascot, View.TRANSLATION_Y, -delta, delta).apply {
+        val delta = if (scanning) 4f * dp else 2f * dp
+        heroFloatAnim = ObjectAnimator.ofFloat(bottleStorage, View.TRANSLATION_Y, -delta, delta).apply {
             duration = if (scanning) 650L else 1900L
             repeatCount = ValueAnimator.INFINITE
             repeatMode = ValueAnimator.REVERSE
@@ -1517,12 +1530,12 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun celebrateHeroMascot() {
-        ivHeroMascot.animate()
-            .scaleX(1.16f)
-            .scaleY(1.16f)
+        bottleStorage.animate()
+            .scaleX(1.14f)
+            .scaleY(1.14f)
             .setDuration(180L)
             .withEndAction {
-                ivHeroMascot.animate()
+                bottleStorage.animate()
                     .scaleX(1.0f)
                     .scaleY(1.0f)
                     .setDuration(320L)

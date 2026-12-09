@@ -361,7 +361,7 @@ class StorageAdapter(
         private val tvSize: TextView = view.findViewById(R.id.tvSize)
         private val tvSubtitle: TextView = view.findViewById(R.id.tvSubtitle)
         private val tvPercent: TextView = view.findViewById(R.id.tvPercent)
-        private val pbOccupancy: ProgressBar = view.findViewById(R.id.pbOccupancy)
+        private val pbOccupancy: VintageVialBarView = view.findViewById(R.id.pbOccupancy)
 
         init {
             iconContainer.clipToOutline = true
@@ -519,10 +519,10 @@ class StorageAdapter(
 
                     val denom = row.maxAppBytes.coerceAtLeast(1L)
                     val pct = (a.totalBytes.toDouble() / denom.toDouble()) * 100.0
+                    val purple = Color.parseColor("#6D28D9")
                     tvPercent.text = String.format(Locale.US, "%.0f%%", pct)
-                    pbOccupancy.progress = (pct * 10.0).toInt().coerceIn(0, 1000)
-                    pbOccupancy.progressTintList = ColorStateList.valueOf(Color.parseColor("#6D28D9"))
-                    tvPercent.setTextColor(Color.parseColor("#6D28D9"))
+                    pbOccupancy.setVialProgress((pct * 10.0).toInt().coerceIn(0, 1000), purple)
+                    tvPercent.setTextColor(purple)
 
                     tvSubtitle.text = "App ${StorageScanner.formatBytes(a.appBytes)}  •  Data ${StorageScanner.formatBytes(a.dataBytes)}  •  Cache ${StorageScanner.formatBytes(a.cacheBytes)}"
                 }
@@ -576,14 +576,12 @@ class StorageAdapter(
 
         private fun applyBar(pct: Double) {
             tvPercent.text = String.format(Locale.US, "%.1f%%", pct)
-            pbOccupancy.progress = (pct * 10.0).toInt().coerceIn(0, 1000)
-
             val barColor = when {
                 pct >= 45.0 -> Color.parseColor("#C05621")
                 pct >= 18.0 -> Color.parseColor("#D97706")
                 else -> Color.parseColor("#2D7A6F")
             }
-            pbOccupancy.progressTintList = ColorStateList.valueOf(barColor)
+            pbOccupancy.setVialProgress((pct * 10.0).toInt().coerceIn(0, 1000), barColor)
             tvPercent.setTextColor(barColor)
         }
     }

@@ -40,10 +40,11 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
+                android:fontFamily="@font/heading_space"
                 android:letterSpacing="-0.02"
                 android:text="SpaceLens"
                 android:textColor="#1A1A1A"
-                android:textSize="22sp"
+                android:textSize="23sp"
                 android:textStyle="bold" />
 
             <TextView
@@ -104,22 +105,20 @@
             android:layout_height="1dp"
             android:background="#E5E7EB" />
 
-        <!-- Hero Storage Strip (Card-Free Editorial Row) -->
+        <!-- Hero Storage Strip with Animated Vintage Potion Bottle -->
         <LinearLayout
             android:id="@+id/summaryCard"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:gravity="center_vertical"
             android:orientation="horizontal"
-            android:paddingVertical="14dp">
+            android:paddingVertical="12dp">
 
-            <ImageView
-                android:id="@+id/ivHeroMascot"
-                android:layout_width="76dp"
-                android:layout_height="57dp"
-                android:layout_marginEnd="14dp"
-                android:scaleType="fitCenter"
-                android:src="@drawable/mascot_owl" />
+            <com.simple.storage.CartoonBottleView
+                android:id="@+id/bottleStorage"
+                android:layout_width="68dp"
+                android:layout_height="78dp"
+                android:layout_marginEnd="14dp" />
 
             <LinearLayout
                 android:layout_width="0dp"
@@ -138,32 +137,29 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
+                        android:fontFamily="@font/heading_space"
                         android:text="Checking space..."
                         android:textColor="#1A1A1A"
-                        android:textSize="14.5sp"
+                        android:textSize="15sp"
                         android:textStyle="bold" />
 
                     <TextView
                         android:id="@+id/tvFreeSpace"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:fontFamily="@font/heading_space"
                         android:text=""
                         android:textColor="#2D7A6F"
                         android:textSize="12.5sp"
                         android:textStyle="bold" />
                 </LinearLayout>
 
-                <ProgressBar
+                <com.simple.storage.VintageVialBarView
                     android:id="@+id/pbStorageUsage"
-                    style="?android:attr/progressBarStyleHorizontal"
                     android:layout_width="match_parent"
-                    android:layout_height="6dp"
-                    android:layout_marginTop="7dp"
-                    android:layout_marginBottom="6dp"
-                    android:max="1000"
-                    android:progress="0"
-                    android:progressBackgroundTint="#E5E7EB"
-                    android:progressTint="#2D7A6F" />
+                    android:layout_height="10dp"
+                    android:layout_marginTop="8dp"
+                    android:layout_marginBottom="7dp" />
 
                 <TextView
                     android:id="@+id/tvScanStats"
@@ -905,14 +901,14 @@
                     android:textStyle="bold" />
             </LinearLayout>
 
-            <!-- Live RAM Editorial Strip -->
+            <!-- Live RAM Editorial Strip with Red Potion Bottle -->
             <LinearLayout
                 android:id="@+id/ramStatusBar"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="8dp"
                 android:orientation="vertical"
-                android:paddingVertical="8dp"
+                android:paddingVertical="6dp"
                 android:visibility="gone">
 
                 <LinearLayout
@@ -921,49 +917,65 @@
                     android:gravity="center_vertical"
                     android:orientation="horizontal">
 
-                    <TextView
-                        android:id="@+id/tvRamSummary"
+                    <com.simple.storage.CartoonBottleView
+                        android:id="@+id/bottleRam"
+                        android:layout_width="50dp"
+                        android:layout_height="58dp"
+                        android:layout_marginEnd="12dp" />
+
+                    <LinearLayout
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="Reading live memory..."
-                        android:textColor="#1A1A1A"
-                        android:textSize="14sp"
-                        android:textStyle="bold" />
+                        android:orientation="vertical">
 
-                    <TextView
-                        android:id="@+id/btnGrantShizukuRam"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:background="@drawable/bg_pill_active"
-                        android:paddingHorizontal="12dp"
-                        android:paddingVertical="5dp"
-                        android:text="Enable Shizuku"
-                        android:textColor="#FFFFFF"
-                        android:textSize="11sp"
-                        android:textStyle="bold"
-                        android:visibility="gone" />
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                android:id="@+id/tvRamSummary"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:fontFamily="@font/heading_space"
+                                android:text="Reading live memory..."
+                                android:textColor="#1A1A1A"
+                                android:textSize="14sp"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:id="@+id/btnGrantShizukuRam"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:background="@drawable/bg_pill_active"
+                                android:paddingHorizontal="12dp"
+                                android:paddingVertical="5dp"
+                                android:text="Enable Shizuku"
+                                android:textColor="#FFFFFF"
+                                android:textSize="11sp"
+                                android:textStyle="bold"
+                                android:visibility="gone" />
+                        </LinearLayout>
+
+                        <com.simple.storage.VintageVialBarView
+                            android:id="@+id/pbRamUsage"
+                            android:layout_width="match_parent"
+                            android:layout_height="10dp"
+                            android:layout_marginTop="7dp"
+                            android:layout_marginBottom="5dp" />
+
+                        <TextView
+                            android:id="@+id/tvRamSub"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="Live refresh every 2s · Tap any app to Force Stop"
+                            android:textColor="#6B6B6B"
+                            android:textSize="11.5sp" />
+                    </LinearLayout>
                 </LinearLayout>
-
-                <ProgressBar
-                    android:id="@+id/pbRamUsage"
-                    style="?android:attr/progressBarStyleHorizontal"
-                    android:layout_width="match_parent"
-                    android:layout_height="6dp"
-                    android:layout_marginTop="7dp"
-                    android:layout_marginBottom="5dp"
-                    android:max="1000"
-                    android:progress="0"
-                    android:progressBackgroundTint="#E5E7EB"
-                    android:progressTint="#C05621" />
-
-                <TextView
-                    android:id="@+id/tvRamSub"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="Live refresh every 2s · Tap any app to Force Stop"
-                    android:textColor="#6B6B6B"
-                    android:textSize="11.5sp" />
 
                 <View
                     android:layout_width="match_parent"
@@ -1120,6 +1132,7 @@
                     android:id="@+id/tvEmptyTitle"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:fontFamily="@font/heading_space"
                     android:text="All tidy!"
                     android:textColor="#1A1A1A"
                     android:textSize="18sp"

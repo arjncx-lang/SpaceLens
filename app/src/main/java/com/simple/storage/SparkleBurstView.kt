@@ -31,12 +31,11 @@ class SparkleBurstView @JvmOverloads constructor(
     )
 
     private val palette = intArrayOf(
-        Color.parseColor("#34D399"),
-        Color.parseColor("#60A5FA"),
-        Color.parseColor("#FBBF24"),
-        Color.parseColor("#F472B6"),
-        Color.parseColor("#A78BFA"),
-        Color.parseColor("#FB923C")
+        Color.parseColor("#2D7A6F"),
+        Color.parseColor("#C05621"),
+        Color.parseColor("#D97706"),
+        Color.parseColor("#E9B949"),
+        Color.parseColor("#1A1A1A")
     )
 
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)

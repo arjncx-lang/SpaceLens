@@ -6,6 +6,7 @@
         <item name="android:navigationBarColor">#FAF8F5</item>
         <item name="android:windowLightStatusBar">true</item>
         <item name="android:windowLightNavigationBar">true</item>
+        <item name="android:fontFamily">@font/body_editorial</item>
         <item name="colorAccent">#2D7A6F</item>
     </style>
 </resources>

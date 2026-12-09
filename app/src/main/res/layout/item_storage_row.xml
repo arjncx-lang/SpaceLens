@@ -115,16 +115,11 @@
         </LinearLayout>
     </LinearLayout>
 
-    <ProgressBar
+    <com.simple.storage.VintageVialBarView
         android:id="@+id/pbOccupancy"
-        style="?android:attr/progressBarStyleHorizontal"
         android:layout_width="match_parent"
-        android:layout_height="4dp"
-        android:layout_marginTop="7dp"
-        android:max="1000"
-        android:progress="0"
-        android:progressBackgroundTint="#E5E7EB"
-        android:progressTint="#2D7A6F" />
+        android:layout_height="8dp"
+        android:layout_marginTop="7dp" />
 
     <View
         android:layout_width="match_parent"
