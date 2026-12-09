@@ -1572,19 +1572,11 @@ class MainActivity : AppCompatActivity() {
             R.id.cardDuplicates,
             R.id.cardApps
         )
-        val offsetPx = 22f * resources.displayMetrics.density
-        ids.forEachIndexed { idx, id ->
+        for (id in ids) {
             val v = findViewById<View>(id)
             v.animate().cancel()
-            v.alpha = 0f
-            v.translationY = offsetPx
-            v.animate()
-                .alpha(1f)
-                .translationY(0f)
-                .setStartDelay(idx * 42L)
-                .setDuration(260L)
-                .setInterpolator(DecelerateInterpolator())
-                .start()
+            v.alpha = 1f
+            v.translationY = 0f
         }
     }
 
