@@ -75,6 +75,13 @@ sealed class DisplayRow {
     ) : DisplayRow() {
         override val stableId: String get() = "app:${app.packageName}"
     }
+
+    data class RamRow(
+        val item: RamProcessItem,
+        val totalRamBytes: Long
+    ) : DisplayRow() {
+        override val stableId: String get() = "ram:${item.pid}:${item.processName}"
+    }
 }
 
 class StorageAdapter(
@@ -383,6 +390,11 @@ class StorageAdapter(
 
                     tvName.text = n.name
                     tvHiddenBadge.visibility = if (n.isHidden) View.VISIBLE else View.GONE
+                    if (n.isHidden) {
+                        tvHiddenBadge.text = "HIDDEN"
+                        tvHiddenBadge.setTextColor(Color.parseColor("#EA580C"))
+                        tvHiddenBadge.setBackgroundColor(Color.parseColor("#FFF7ED"))
+                    }
                     tvSize.text = StorageScanner.formatBytes(n.sizeBytes)
 
                     val denom = row.parentTotalBytes.coerceAtLeast(1L)
@@ -509,10 +521,43 @@ class StorageAdapter(
                     val pct = (a.totalBytes.toDouble() / denom.toDouble()) * 100.0
                     tvPercent.text = String.format(Locale.US, "%.0f%%", pct)
                     pbOccupancy.progress = (pct * 10.0).toInt().coerceIn(0, 1000)
-                    pbOccupancy.progressTintList = ColorStateList.valueOf(Color.parseColor("#A78BFA"))
-                    tvPercent.setTextColor(Color.parseColor("#A78BFA"))
+                    pbOccupancy.progressTintList = ColorStateList.valueOf(Color.parseColor("#8B5CF6"))
+                    tvPercent.setTextColor(Color.parseColor("#8B5CF6"))
 
                     tvSubtitle.text = "App ${StorageScanner.formatBytes(a.appBytes)}  •  Data ${StorageScanner.formatBytes(a.dataBytes)}  •  Cache ${StorageScanner.formatBytes(a.cacheBytes)}"
+                }
+
+                is DisplayRow.RamRow -> {
+                    val r = row.item
+                    tvHiddenBadge.visibility = if (r.hasActivities) View.VISIBLE else View.GONE
+                    if (r.hasActivities) {
+                        tvHiddenBadge.text = "ACTIVE"
+                        tvHiddenBadge.setTextColor(Color.parseColor("#059669"))
+                        tvHiddenBadge.setBackgroundColor(Color.parseColor("#ECFDF5"))
+                    }
+                    ivIcon.tag = null
+                    val appPad = (4 * context.resources.displayMetrics.density).toInt()
+                    ivIcon.setPadding(appPad, appPad, appPad, appPad)
+                    ivIcon.scaleType = ImageView.ScaleType.FIT_CENTER
+
+                    val appIcon = getAppIcon(r.packageName)
+                    if (appIcon != null) {
+                        ivIcon.setImageDrawable(appIcon)
+                    } else {
+                        ivIcon.setImageResource(R.drawable.ic_apk)
+                    }
+                    ivIcon.alpha = 1.0f
+
+                    tvName.text = r.label
+                    tvSize.text = StorageScanner.formatBytes(r.ramBytes)
+
+                    val denom = row.totalRamBytes.coerceAtLeast(1L)
+                    val pct = (r.ramBytes.toDouble() / denom.toDouble()) * 100.0
+                    applyBar(pct)
+
+                    val userTag = if (r.isWorkProfile) "Work • " else ""
+                    val procTag = if (r.processName != r.packageName) r.processName.substringAfter(':') + " • " else ""
+                    tvSubtitle.text = "${userTag}${procTag}PID ${r.pid}"
                 }
             }
 
@@ -536,7 +581,7 @@ class StorageAdapter(
             val barColor = when {
                 pct >= 45.0 -> Color.parseColor("#EF4444")
                 pct >= 18.0 -> Color.parseColor("#F59E0B")
-                else -> Color.parseColor("#14C764")
+                else -> Color.parseColor("#10B981")
             }
             pbOccupancy.progressTintList = ColorStateList.valueOf(barColor)
             tvPercent.setTextColor(barColor)
