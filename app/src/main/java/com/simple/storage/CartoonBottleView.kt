@@ -84,9 +84,9 @@ class CartoonBottleView @JvmOverloads constructor(
                 liquidHighlightColor = Color.parseColor("#F59E0B")
             }
             isRam -> {
-                // Healthy RAM -> calm classic blue
-                liquidColor = Color.parseColor("#2563EB")
-                liquidHighlightColor = Color.parseColor("#60A5FA")
+                // Healthy RAM -> calm slate blue
+                liquidColor = Color.parseColor("#3B6E8C")
+                liquidHighlightColor = Color.parseColor("#6495B3")
             }
             else -> {
                 // Healthy storage -> calm sage green

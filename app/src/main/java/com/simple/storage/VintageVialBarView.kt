@@ -29,7 +29,7 @@ class VintageVialBarView @JvmOverloads constructor(
     }
     private val borderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
-        strokeWidth = 1.4f * density
+        strokeWidth = 1.1f * density
         color = Color.parseColor("#1A1A1A")
     }
     private val rect = RectF()

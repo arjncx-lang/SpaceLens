@@ -105,7 +105,6 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var cacheActionBar: LinearLayout
     private lateinit var btnCleanExtCache: TextView
-    private lateinit var btnShizukuClean: TextView
     private lateinit var btnAutoCleanCache: TextView
 
     private lateinit var appsFilterBar: LinearLayout
@@ -116,7 +115,6 @@ class MainActivity : AppCompatActivity() {
     private lateinit var ramStatusBar: LinearLayout
     private lateinit var bottleRam: CartoonBottleView
     private lateinit var tvRamSummary: TextView
-    private lateinit var btnGrantShizukuRam: TextView
     private lateinit var pbRamUsage: VintageVialBarView
     private lateinit var tvRamSub: TextView
 
@@ -225,7 +223,6 @@ class MainActivity : AppCompatActivity() {
 
         cacheActionBar = findViewById(R.id.cacheActionBar)
         btnCleanExtCache = findViewById(R.id.btnCleanExtCache)
-        btnShizukuClean = findViewById(R.id.btnShizukuClean)
         btnAutoCleanCache = findViewById(R.id.btnAutoCleanCache)
 
         appsFilterBar = findViewById(R.id.appsFilterBar)
@@ -236,7 +233,6 @@ class MainActivity : AppCompatActivity() {
         ramStatusBar = findViewById(R.id.ramStatusBar)
         bottleRam = findViewById(R.id.bottleRam)
         tvRamSummary = findViewById(R.id.tvRamSummary)
-        btnGrantShizukuRam = findViewById(R.id.btnGrantShizukuRam)
         pbRamUsage = findViewById(R.id.pbRamUsage)
         tvRamSub = findViewById(R.id.tvRamSub)
 
@@ -280,13 +276,7 @@ class MainActivity : AppCompatActivity() {
         btnNavBack.setOnClickListener { handleBackNavigation() }
         btnSchedule.setOnClickListener { showSchedulerDialog() }
         btnLiveRam.setOnClickListener { openTool(TabMode.RAM) }
-        btnGrantShizukuRam.setOnClickListener {
-            if (ShizukuHelper.isAvailable()) {
-                ShizukuHelper.requestPermission()
-            } else {
-                Toast.makeText(this, "Open Shizuku app and start it first", Toast.LENGTH_SHORT).show()
-            }
-        }
+        tvRamSummary.setOnClickListener { startRamPolling() }
 
         tabFolders.setOnClickListener { switchAnalyzerTab(TabMode.FOLDERS) }
         tabTypes.setOnClickListener { switchAnalyzerTab(TabMode.TYPES) }
@@ -324,7 +314,6 @@ class MainActivity : AppCompatActivity() {
         btnDeleteSelected.setOnClickListener { confirmBulkDelete() }
 
         btnCleanExtCache.setOnClickListener { cleanAllExternalCaches() }
-        btnShizukuClean.setOnClickListener { handleShizukuTrim() }
         btnAutoCleanCache.setOnClickListener { handleAutoCleanInternalCaches() }
 
         etSearch.addTextChangedListener(object : TextWatcher {
@@ -581,7 +570,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun showSchedulerDialog() {
         val current = CleanSchedulerService.getMode(this)
-        val options = arrayOf("Off", "Daily (External + Shizuku trim)", "Weekly (External + Shizuku trim)")
+        val options = arrayOf("Off", "Daily (External cache sweep)", "Weekly (External cache sweep)")
         AlertDialog.Builder(this)
             .setTitle("Scheduled Cache Cleaner")
             .setSingleChoiceItems(options, current) { dialog, which ->
@@ -666,7 +655,7 @@ class MainActivity : AppCompatActivity() {
             totalCache > 20L * 1024L * 1024L -> {
                 smartTipTarget = TabMode.CACHE
                 tvSmartTip.text = "Tip: ${StorageScanner.formatBytes(totalCache)} of app cache ready to clear →"
-                tvSmartTip.setTextColor(Color.parseColor("#2563EB"))
+                tvSmartTip.setTextColor(Color.parseColor("#3B6E8C"))
                 tvSmartTip.visibility = View.VISIBLE
             }
             cleanerBytes > 5L * 1024L * 1024L -> {
@@ -817,13 +806,9 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun updateCacheButtonsState() {
-        btnAutoCleanCache.text = "Trim All"
+        btnAutoCleanCache.text = "Manual App Cache"
         btnAutoCleanCache.backgroundTintList = null
         btnAutoCleanCache.setTextColor(Color.WHITE)
-
-        btnShizukuClean.setTextColor(
-            Color.parseColor(if (ShizukuHelper.hasPermission()) "#2D7A6F" else "#C05621")
-        )
     }
 
     private fun renderCurrentList() {
@@ -834,8 +819,8 @@ class MainActivity : AppCompatActivity() {
             TabMode.FOLDERS -> {
                 breadcrumbBar.visibility = View.VISIBLE
                 val folder = currentFolder ?: result?.root ?: return
-                btnUp.visibility = if (folder.parent != null) View.VISIBLE else View.GONE
-                tvBreadcrumb.text = folder.path
+                btnUp.visibility = View.VISIBLE
+                tvBreadcrumb.text = "SpaceLens / ${folder.path}"
                 val parentSize = folder.sizeBytes.coerceAtLeast(1L)
                 val list = folder.children
                     .asSequence()
@@ -850,18 +835,18 @@ class MainActivity : AppCompatActivity() {
 
             TabMode.TYPES -> {
                 val activeExt = selectedExtension
+                breadcrumbBar.visibility = View.VISIBLE
+                btnUp.visibility = View.VISIBLE
                 if (activeExt == null) {
-                    breadcrumbBar.visibility = View.GONE
                     val total = (result?.scannedBytes ?: 1L).coerceAtLeast(1L)
                     val list = (result?.extensionGroups ?: emptyList())
                         .asSequence()
                         .filter { matchesQuery(it.extension, it.extension) }
                         .map { DisplayRow.ExtensionRow(it, total) }
                         .toList()
+                    tvBreadcrumb.text = "SpaceLens / Browse Files / File Types (${list.size})"
                     submitToolRows(list)
                 } else {
-                    breadcrumbBar.visibility = View.VISIBLE
-                    btnUp.visibility = View.VISIBLE
                     val group = result?.extensionGroups?.find { it.extension == activeExt }
                     val groupBytes = (group?.totalBytes ?: 1L).coerceAtLeast(1L)
                     val list = (group?.files ?: emptyList())
@@ -870,7 +855,7 @@ class MainActivity : AppCompatActivity() {
                         .filter { matchesQuery(it.name, it.path) }
                         .map { DisplayRow.NodeRow(it, groupBytes, showShortPath = true) }
                         .toList()
-                    tvBreadcrumb.text = "$activeExt (${list.size} files · ${StorageScanner.formatBytes(group?.totalBytes ?: 0L)})"
+                    tvBreadcrumb.text = "SpaceLens / File Types / $activeExt (${list.size} files · ${StorageScanner.formatBytes(group?.totalBytes ?: 0L)})"
                     submitToolRows(list)
                     btnSelectAllVisible.text = "Select All"
                     btnSelectAllVisible.visibility = if (list.isNotEmpty() && !adapter.selectionMode) View.VISIBLE else View.GONE
@@ -879,7 +864,7 @@ class MainActivity : AppCompatActivity() {
 
             TabMode.LARGEST -> {
                 breadcrumbBar.visibility = View.VISIBLE
-                btnUp.visibility = View.GONE
+                btnUp.visibility = View.VISIBLE
                 val total = (result?.scannedBytes ?: 1L).coerceAtLeast(1L)
                 val list = (result?.largestFiles ?: emptyList())
                     .asSequence()
@@ -887,7 +872,7 @@ class MainActivity : AppCompatActivity() {
                     .filter { matchesQuery(it.name, it.path) }
                     .map { DisplayRow.NodeRow(it, total, showShortPath = true) }
                     .toList()
-                tvBreadcrumb.text = "Top ${list.size} largest files"
+                tvBreadcrumb.text = "SpaceLens / Browse Files / Top ${list.size} Largest"
                 submitToolRows(list)
                 btnSelectAllVisible.text = "Select All"
                 btnSelectAllVisible.visibility = if (list.isNotEmpty() && !adapter.selectionMode) View.VISIBLE else View.GONE
@@ -895,7 +880,7 @@ class MainActivity : AppCompatActivity() {
 
             TabMode.DUPLICATES -> {
                 breadcrumbBar.visibility = View.VISIBLE
-                btnUp.visibility = View.GONE
+                btnUp.visibility = View.VISIBLE
                 val totalWasted = duplicateGroups.sumOf { it.wastedBytes }.coerceAtLeast(1L)
                 val rows = ArrayList<DisplayRow>()
                 for ((idx, grp) in duplicateGroups.withIndex()) {
@@ -907,7 +892,7 @@ class MainActivity : AppCompatActivity() {
                     }
                 }
                 val wastedStr = if (duplicateGroups.isEmpty()) "0 B wasted" else "${StorageScanner.formatBytes(duplicateGroups.sumOf { it.wastedBytes })} wasted"
-                tvBreadcrumb.text = "${duplicateGroups.size} duplicate groups · $wastedStr"
+                tvBreadcrumb.text = "SpaceLens / Duplicates / ${duplicateGroups.size} groups · $wastedStr"
                 submitToolRows(rows)
                 btnSelectAllVisible.text = "Keep 1 · Select Dupes"
                 btnSelectAllVisible.visibility = if (rows.isNotEmpty() && !adapter.selectionMode) View.VISIBLE else View.GONE
@@ -915,14 +900,14 @@ class MainActivity : AppCompatActivity() {
 
             TabMode.CORPSES -> {
                 breadcrumbBar.visibility = View.VISIBLE
-                btnUp.visibility = View.GONE
+                btnUp.visibility = View.VISIBLE
                 val totalBytes = corpseItems.sumOf { it.sizeBytes }.coerceAtLeast(1L)
                 val list = corpseItems
                     .asSequence()
                     .filter { matchesQuery(it.name, it.path) }
                     .map { DisplayRow.CorpseRow(it, totalBytes) }
                     .toList()
-                tvBreadcrumb.text = "${list.size} corpses & empty folders · ${StorageScanner.formatBytes(corpseItems.sumOf { it.sizeBytes })}"
+                tvBreadcrumb.text = "SpaceLens / Leftovers / ${list.size} items · ${StorageScanner.formatBytes(corpseItems.sumOf { it.sizeBytes })}"
                 submitToolRows(list)
                 btnSelectAllVisible.text = "Select All"
                 btnSelectAllVisible.visibility = if (list.isNotEmpty() && !adapter.selectionMode) View.VISIBLE else View.GONE
@@ -930,14 +915,14 @@ class MainActivity : AppCompatActivity() {
 
             TabMode.CLEANER -> {
                 breadcrumbBar.visibility = View.VISIBLE
-                btnUp.visibility = View.GONE
+                btnUp.visibility = View.VISIBLE
                 val totalBytes = cleanerItems.sumOf { it.sizeBytes }.coerceAtLeast(1L)
                 val list = cleanerItems
                     .asSequence()
                     .filter { matchesQuery(it.name, it.category) }
                     .map { DisplayRow.CleanerRow(it, totalBytes) }
                     .toList()
-                tvBreadcrumb.text = "${list.size} junk items · ${StorageScanner.formatBytes(cleanerItems.sumOf { it.sizeBytes })}"
+                tvBreadcrumb.text = "SpaceLens / Clean Junk / ${list.size} items · ${StorageScanner.formatBytes(cleanerItems.sumOf { it.sizeBytes })}"
                 submitToolRows(list)
                 btnSelectAllVisible.text = "Select All"
                 btnSelectAllVisible.visibility = if (list.isNotEmpty() && !adapter.selectionMode) View.VISIBLE else View.GONE
@@ -945,7 +930,7 @@ class MainActivity : AppCompatActivity() {
 
             TabMode.CACHE -> {
                 breadcrumbBar.visibility = View.VISIBLE
-                btnUp.visibility = View.GONE
+                btnUp.visibility = View.VISIBLE
                 val totalBytes = extCacheItems.sumOf { it.sizeBytes }.coerceAtLeast(1L)
                 val list = extCacheItems
                     .asSequence()
@@ -953,7 +938,7 @@ class MainActivity : AppCompatActivity() {
                     .map { DisplayRow.CacheRow(it, totalBytes) }
                     .toList()
                 val internalCacheTotal = appItems.sumOf { it.cacheBytes }
-                tvBreadcrumb.text = "Ext: ${StorageScanner.formatBytes(extCacheItems.sumOf { it.sizeBytes })} · Internal: ${StorageScanner.formatBytes(internalCacheTotal)}"
+                tvBreadcrumb.text = "SpaceLens / Clear Cache / Ext: ${StorageScanner.formatBytes(extCacheItems.sumOf { it.sizeBytes })} · Internal: ${StorageScanner.formatBytes(internalCacheTotal)}"
                 submitToolRows(list)
                 btnSelectAllVisible.text = "Select All"
                 btnSelectAllVisible.visibility = if (list.isNotEmpty() && !adapter.selectionMode) View.VISIBLE else View.GONE
@@ -961,21 +946,22 @@ class MainActivity : AppCompatActivity() {
 
             TabMode.HIDDEN -> {
                 breadcrumbBar.visibility = View.VISIBLE
-                btnUp.visibility = View.GONE
+                btnUp.visibility = View.VISIBLE
                 val total = (result?.scannedBytes ?: 1L).coerceAtLeast(1L)
                 val list = (result?.hiddenAndJunk ?: emptyList())
                     .asSequence()
                     .filter { matchesQuery(it.name, it.path) }
                     .map { DisplayRow.NodeRow(it, total, showShortPath = true) }
                     .toList()
-                tvBreadcrumb.text = "Hidden & junk (${list.size} items)"
+                tvBreadcrumb.text = "SpaceLens / Hidden & Junk (${list.size} items)"
                 submitToolRows(list)
                 btnSelectAllVisible.text = "Select All"
                 btnSelectAllVisible.visibility = if (list.isNotEmpty() && !adapter.selectionMode) View.VISIBLE else View.GONE
             }
 
             TabMode.APPS -> {
-                breadcrumbBar.visibility = View.GONE
+                breadcrumbBar.visibility = View.VISIBLE
+                btnUp.visibility = View.VISIBLE
                 val filtered = appItems.filter { item ->
                     val filterOk = when (appFilter) {
                         AppFilter.ALL -> true
@@ -986,12 +972,15 @@ class MainActivity : AppCompatActivity() {
                 }
                 val maxBytes = filtered.firstOrNull()?.totalBytes?.coerceAtLeast(1L) ?: 1L
                 val list = filtered.map { DisplayRow.AppRow(it, maxBytes) }
+                tvBreadcrumb.text = "SpaceLens / Manage Apps (${list.size})"
                 submitToolRows(list)
             }
 
             TabMode.RAM -> {
-                breadcrumbBar.visibility = View.GONE
+                breadcrumbBar.visibility = View.VISIBLE
+                btnUp.visibility = View.VISIBLE
                 val snap = ramSnapshot
+                tvBreadcrumb.text = "SpaceLens / Live RAM (${snap?.processes?.size ?: 0} active)"
                 if (snap == null) {
                     submitToolRows(emptyList())
                 } else {
@@ -1049,27 +1038,29 @@ class MainActivity : AppCompatActivity() {
             .show()
     }
 
-    private fun handleShizukuTrim() {
-        if (!ShizukuHelper.isAvailable()) {
-            Toast.makeText(this, "Shizuku service is not running. Start Shizuku app first or use Auto-Clean.", Toast.LENGTH_LONG).show()
-            return
-        }
-        if (!ShizukuHelper.hasPermission()) {
-            ShizukuHelper.requestPermission()
-            return
-        }
-        tvScanStats.text = "Trimming internal caches silently via Shizuku..."
-        executor.execute {
-            val (ok, msg) = ShizukuHelper.trimAllCachesSilently()
-            runOnUiThread {
-                Toast.makeText(this, msg, Toast.LENGTH_LONG).show()
-                if (ok) loadAppsStorage() else scanResult?.let { updateSummaryCard(it) }
-            }
-        }
-    }
-
     private fun handleAutoCleanInternalCaches() {
-        handleShizukuTrim()
+        val topCached = appItems.filter { it.cacheBytes > 0L }.sortedByDescending { it.cacheBytes }.take(8)
+        if (topCached.isEmpty()) {
+            openTool(TabMode.APPS)
+            Toast.makeText(this, "Tap any app to open App Info -> Storage & cache -> Clear cache", Toast.LENGTH_LONG).show()
+            return
+        }
+        val names = topCached.map { "${it.label} (${StorageScanner.formatBytes(it.cacheBytes)})" }.toTypedArray()
+        AlertDialog.Builder(this)
+            .setTitle("Manual App Cache Clear")
+            .setItems(names) { _, idx ->
+                val pkg = topCached[idx].packageName
+                try {
+                    startActivity(
+                        Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
+                            .setData(Uri.parse("package:$pkg"))
+                    )
+                } catch (_: Throwable) {
+                }
+            }
+            .setPositiveButton("Open Apps List") { _, _ -> openTool(TabMode.APPS) }
+            .setNegativeButton("Close", null)
+            .show()
     }
 
     private fun matchesQuery(name: String, pathOrPkg: String): Boolean {
@@ -1085,10 +1076,16 @@ class MainActivity : AppCompatActivity() {
             renderCurrentList()
             return
         }
-        val parent = currentFolder?.parent ?: return
-        currentFolder = parent
-        adapter.setSelectionMode(false)
-        renderCurrentList()
+        if (currentTab == TabMode.FOLDERS) {
+            val parent = currentFolder?.parent
+            if (parent != null) {
+                currentFolder = parent
+                adapter.setSelectionMode(false)
+                renderCurrentList()
+                return
+            }
+        }
+        showDashboard()
     }
 
     private fun handleRowClick(row: DisplayRow) {
@@ -1454,16 +1451,11 @@ class MainActivity : AppCompatActivity() {
                         val ramColor = when {
                             pct >= 80.0 -> Color.parseColor("#C05621")
                             pct >= 62.0 -> Color.parseColor("#D97706")
-                            else -> Color.parseColor("#2563EB")
+                            else -> Color.parseColor("#3B6E8C")
                         }
                         pbRamUsage.setVialProgress((pct * 10.0).toInt().coerceIn(0, 1000), ramColor)
                         bottleRam.setProgress((pct / 100.0).toFloat(), isRam = true, animate = true)
-                        btnGrantShizukuRam.visibility = if (snap.shizukuGranted) View.GONE else View.VISIBLE
-                        tvRamSub.text = if (snap.shizukuGranted) {
-                            "${StorageScanner.formatBytes(snap.availBytes)} free · ${snap.processes.size} processes live (2s)"
-                        } else {
-                            "${StorageScanner.formatBytes(snap.availBytes)} free · Enable Shizuku to see per-app RAM"
-                        }
+                        tvRamSub.text = "${StorageScanner.formatBytes(snap.availBytes)} free · ${snap.processes.size} active items"
                         renderCurrentList()
                     }
                     if (ramPollingActive) {
@@ -1493,23 +1485,7 @@ class MainActivity : AppCompatActivity() {
         AlertDialog.Builder(this)
             .setTitle(item.label)
             .setMessage(msg)
-            .setPositiveButton("Force Stop") { _, _ ->
-                ramExecutor.execute {
-                    val (ok, res) = ShizukuHelper.forceStopPackage(item.packageName)
-                    runOnUiThread {
-                        Toast.makeText(
-                            this,
-                            if (ok) "Stopped ${item.label}" else res,
-                            Toast.LENGTH_SHORT
-                        ).show()
-                        if (ok) {
-                            ramHandler.removeCallbacks(ramPollRunnable)
-                            ramHandler.post(ramPollRunnable)
-                        }
-                    }
-                }
-            }
-            .setNeutralButton("App Info") { _, _ ->
+            .setPositiveButton("App Info") { _, _ ->
                 try {
                     startActivity(
                         Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
@@ -1540,7 +1516,7 @@ class MainActivity : AppCompatActivity() {
                     TabMode.RAM -> if (ramSnapshot == null) {
                         Triple(R.drawable.mascot_owl, "Checking live RAM...", "Reading running apps right now.")
                     } else {
-                        Triple(R.drawable.mascot_cat, "Grant Shizuku above", "Tap Enable Shizuku to see per-app live RAM.")
+                        Triple(R.drawable.mascot_cat, "Live memory active", "Grant Usage Access in Setup to list recent apps.")
                     }
                     else -> Triple(R.drawable.mascot_bunny, "All tidy!", "Nothing to show in this view.")
                 }
