@@ -1,0 +1,59 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Gradle 8.13
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.13'
+
+      - name: Build minified release APK
+        run: gradle assembleRelease --no-daemon
+
+      - name: Name release APK
+        id: apk
+        run: |
+          if [[ "${GITHUB_REF}" == refs/tags/* ]]; then
+            NAME="SpaceLens-${GITHUB_REF_NAME}-release.apk"
+          else
+            VERSION=$(grep -oE 'versionName = "[^"]+"' app/build.gradle.kts | head -1 | sed -E 's/.*"([^"]+)"/\1/')
+            NAME="SpaceLens-v${VERSION}-release.apk"
+          fi
+          cp app/build/outputs/apk/release/app-release.apk "$NAME"
+          echo "name=$NAME" >> "$GITHUB_OUTPUT"
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: ${{ steps.apk.outputs.name }}
+          body: |
+            ## SpaceLens v1.1.0
+
+            - **Cute animals neat grid UI restored**: the white pastel 2-column mascot dashboard (owl, hedgehog, fox, cat, panda, bunny) is back.
+            - **Automated all-app cache cleaner without Shizuku**: "Auto-Clean All" uses the SpaceLens Cache Cleaner Accessibility service to open each app's Storage page and tap Clear cache. It never taps Clear storage or Clear data, skips apps whose cache is already empty, has a per-app timeout, and shows a summary at the end.
+            - **Soft lavender theme and icon**: new lavender accent (#7C6AE8 / #6D5BD0) and a lavender launcher icon.
+            - **Faster scanning and duplicate finder**: fewer file-system calls per entry, folder sizes reused for corpse and cache sizing, and less repeated hashing for duplicates.
+            - **Shizuku restored** as an optional extra for silent cache trim, live per-app RAM and force stop.
+
+            Install: download the APK below and open it on Android 10 or newer.
