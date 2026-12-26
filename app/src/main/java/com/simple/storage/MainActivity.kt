@@ -299,7 +299,7 @@ class MainActivity : AppCompatActivity() {
             showHidden = !showHidden
             btnToggleHidden.text = if (showHidden) "Hidden: ON" else "Hidden: OFF"
             btnToggleHidden.setTextColor(
-                if (showHidden) Color.parseColor("#059669") else Color.parseColor("#64748B")
+                if (showHidden) Color.parseColor("#6D5BD0") else Color.parseColor("#64748B")
             )
             renderCurrentList()
         }
@@ -349,6 +349,26 @@ class MainActivity : AppCompatActivity() {
         updateSetupCard()
         updateCacheButtonsState()
         startHeroFloat(isBusy)
+        if (awaitingAccessibilityEnable && CacheAccessibilityService.isEnabled(this)) {
+            awaitingAccessibilityEnable = false
+            if (screenMode != ScreenMode.TOOL || currentTab != TabMode.CACHE) openTool(TabMode.CACHE)
+            // The service connects a moment after it is switched on.
+            recyclerView.postDelayed({
+                if (CacheAccessibilityService.isReady(this)) {
+                    prepareAndConfirmAutoClean()
+                } else {
+                    recyclerView.postDelayed({
+                        if (CacheAccessibilityService.isReady(this)) prepareAndConfirmAutoClean()
+                        else Toast.makeText(this, "SpaceLens Cache Cleaner is on. Tap Auto-Clean All to start.", Toast.LENGTH_LONG).show()
+                    }, 1200L)
+                }
+            }, 600L)
+        }
+        CacheAccessibilityService.lastSummary?.let { summary ->
+            CacheAccessibilityService.lastSummary = null
+            tvScanStats.text = summary.message()
+            onAutoCleanFinished(summary.message())
+        }
         if (screenMode == ScreenMode.TOOL && currentTab == TabMode.RAM) {
             startRamPolling()
         }
@@ -559,11 +579,11 @@ class MainActivity : AppCompatActivity() {
         when (CleanSchedulerService.getMode(this)) {
             1 -> {
                 btnSchedule.text = "Auto: Daily"
-                btnSchedule.setTextColor(Color.parseColor("#059669"))
+                btnSchedule.setTextColor(Color.parseColor("#6D5BD0"))
             }
             2 -> {
                 btnSchedule.text = "Auto: Weekly"
-                btnSchedule.setTextColor(Color.parseColor("#059669"))
+                btnSchedule.setTextColor(Color.parseColor("#6D5BD0"))
             }
             else -> {
                 btnSchedule.text = "Auto"
@@ -574,7 +594,11 @@ class MainActivity : AppCompatActivity() {
 
     private fun showSchedulerDialog() {
         val current = CleanSchedulerService.getMode(this)
-        val options = arrayOf("Off", "Daily (External + Shizuku trim)", "Weekly (External + Shizuku trim)")
+        val options = arrayOf(
+            "Off",
+            "Daily (External caches + silent trim if Shizuku is on)",
+            "Weekly (External caches + silent trim if Shizuku is on)"
+        )
         AlertDialog.Builder(this)
             .setTitle("Scheduled Cache Cleaner")
             .setSingleChoiceItems(options, current) { dialog, which ->
@@ -778,12 +802,17 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun updateCacheButtonsState() {
-        btnAutoCleanCache.text = "Trim All"
-        btnAutoCleanCache.backgroundTintList = null
+        if (CacheAccessibilityService.isRunning) {
+            btnAutoCleanCache.text = "Stop Auto-Clean"
+            btnAutoCleanCache.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#EF4444"))
+        } else {
+            btnAutoCleanCache.text = "Auto-Clean All"
+            btnAutoCleanCache.backgroundTintList = null
+        }
         btnAutoCleanCache.setTextColor(Color.WHITE)
 
         btnShizukuClean.setTextColor(
-            Color.parseColor(if (ShizukuHelper.hasPermission()) "#059669" else "#2563EB")
+            Color.parseColor(if (ShizukuHelper.hasPermission()) "#6D5BD0" else "#2563EB")
         )
     }
 
@@ -1029,8 +1058,148 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    // Persisted so returning from Accessibility settings still continues even if Android recreated the screen.
+    private var awaitingAccessibilityEnable: Boolean
+        get() = getSharedPreferences("spacelens_ui", MODE_PRIVATE).getBoolean("await_accessibility", false)
+        set(value) {
+            getSharedPreferences("spacelens_ui", MODE_PRIVATE).edit().putBoolean("await_accessibility", value).apply()
+        }
+
+    /**
+     * Primary one-tap "clear all app caches": the Accessibility auto-cleaner steps through
+     * each app's Settings page and taps Clear cache. No Shizuku or root needed.
+     */
     private fun handleAutoCleanInternalCaches() {
-        handleShizukuTrim()
+        if (CacheAccessibilityService.isRunning) {
+            CacheAccessibilityService.stopBatch()
+            updateCacheButtonsState()
+            return
+        }
+        if (!CacheAccessibilityService.isReady(this)) {
+            if (CacheAccessibilityService.isEnabled(this)) {
+                Toast.makeText(this, "SpaceLens Cache Cleaner is on but still connecting. Try again in a moment.", Toast.LENGTH_LONG).show()
+            } else {
+                showEnableAccessibilityDialog()
+            }
+            return
+        }
+        prepareAndConfirmAutoClean()
+    }
+
+    private fun showEnableAccessibilityDialog() {
+        AlertDialog.Builder(this)
+            .setTitle("Turn on SpaceLens Cache Cleaner")
+            .setMessage(
+                "To clear every app's cache automatically, SpaceLens uses Android's Accessibility " +
+                    "feature to open each app's Storage page and tap Clear cache. It never taps Clear storage or Clear data.\n\n" +
+                    "1. Tap Open Settings.\n" +
+                    "2. Open Installed apps / Downloaded apps (or Installed services).\n" +
+                    "3. Turn on 'SpaceLens Cache Cleaner' and allow it.\n" +
+                    "4. Come back to SpaceLens. Auto-clean continues by itself.\n\n" +
+                    "No Shizuku or root is needed."
+            )
+            .setPositiveButton("Open Settings") { _, _ ->
+                awaitingAccessibilityEnable = true
+                try {
+                    startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+                } catch (_: Exception) {
+                    awaitingAccessibilityEnable = false
+                    Toast.makeText(this, "Open Settings > Accessibility and turn on SpaceLens Cache Cleaner", Toast.LENGTH_LONG).show()
+                }
+            }
+            .setNegativeButton("Cancel", null)
+            .show()
+    }
+
+    private fun prepareAndConfirmAutoClean() {
+        tvScanStats.text = "Finding apps with cache..."
+        executor.execute {
+            val apps = collectAppsForAutoClean()
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                if (apps.isEmpty()) {
+                    Toast.makeText(this, "All app caches are already clean", Toast.LENGTH_SHORT).show()
+                    scanResult?.let { updateSummaryCard(it) }
+                    return@runOnUiThread
+                }
+                val knownCache = apps.sumOf { it.cacheBytes }
+                val sizeNote = if (knownCache > 0L) " (about ${StorageScanner.formatBytes(knownCache)} of cache)" else ""
+                AlertDialog.Builder(this)
+                    .setTitle("Auto-clean caches of ${apps.size} apps?")
+                    .setMessage(
+                        "SpaceLens will open each app's Storage page and tap Clear cache${sizeNote}. " +
+                            "Your app data is not touched. Keep the phone alone until it finishes; tap Stop Auto-Clean or the Stop notification anytime."
+                    )
+                    .setPositiveButton("Start") { _, _ -> startAutoCleanBatch(apps) }
+                    .setNegativeButton("Cancel", null)
+                    .show()
+            }
+        }
+    }
+
+    private fun startAutoCleanBatch(apps: List<AppStorageItem>) {
+        CacheAccessibilityService.lastSummary = null
+        val started = CacheAccessibilityService.startBatch(apps) { status, done ->
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                tvScanStats.text = status
+                updateCacheButtonsState()
+                // The completion dialog is shown from onResume via lastSummary, exactly once.
+            }
+        }
+        if (!started) {
+            Toast.makeText(this, "Cache Cleaner service is not connected yet. Turn it off and on again in Accessibility settings.", Toast.LENGTH_LONG).show()
+        }
+        updateCacheButtonsState()
+    }
+
+    private fun onAutoCleanFinished(status: String) {
+        CacheAccessibilityService.lastSummary = null
+        AlertDialog.Builder(this)
+            .setTitle("Auto-Clean All")
+            .setMessage(status)
+            .setPositiveButton("OK", null)
+            .show()
+        if (StorageScanner.hasUsageStatsPermission(this)) loadAppsStorage()
+        updateCacheButtonsState()
+    }
+
+    /**
+     * Apps to auto-clean: with Usage Access, every app (user or system) that has cache > 0.
+     * Without it, launchable user-installed apps plus updated system apps. Never SpaceLens itself.
+     */
+    private fun collectAppsForAutoClean(): List<AppStorageItem> {
+        if (StorageScanner.hasUsageStatsPermission(this)) {
+            val withCache = StorageScanner.scanAppStorage(this)
+                .filter { it.packageName != packageName && it.cacheBytes > 0L }
+            if (withCache.isNotEmpty()) return withCache
+        }
+        val pm = packageManager
+        val launchable = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+        @Suppress("DEPRECATION")
+        val launchablePkgs = pm.queryIntentActivities(launchable, 0)
+            .mapTo(HashSet()) { it.activityInfo.packageName }
+        return pm.getInstalledApplications(PackageManager.MATCH_ALL)
+            .asSequence()
+            .filter { it.packageName != packageName }
+            .filter { app ->
+                val system = (app.flags and android.content.pm.ApplicationInfo.FLAG_SYSTEM) != 0
+                val updatedSystem = (app.flags and android.content.pm.ApplicationInfo.FLAG_UPDATED_SYSTEM_APP) != 0
+                app.packageName in launchablePkgs && (!system || updatedSystem)
+            }
+            .map { app ->
+                AppStorageItem(
+                    packageName = app.packageName,
+                    label = pm.getApplicationLabel(app).toString().ifBlank { app.packageName },
+                    appBytes = 0L,
+                    dataBytes = 0L,
+                    cacheBytes = 0L,
+                    isSystemApp = (app.flags and android.content.pm.ApplicationInfo.FLAG_SYSTEM) != 0,
+                    sourceDir = app.sourceDir.orEmpty()
+                )
+            }
+            .sortedBy { it.label.lowercase(Locale.US) }
+            .toList()
     }
 
     private fun matchesQuery(name: String, pathOrPkg: String): Boolean {

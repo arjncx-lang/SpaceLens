@@ -31,7 +31,7 @@ class SparkleBurstView @JvmOverloads constructor(
     )
 
     private val palette = intArrayOf(
-        Color.parseColor("#34D399"),
+        Color.parseColor("#A78BFA"),
         Color.parseColor("#60A5FA"),
         Color.parseColor("#FBBF24"),
         Color.parseColor("#F472B6"),

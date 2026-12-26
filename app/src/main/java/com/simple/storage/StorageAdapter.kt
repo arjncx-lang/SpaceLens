@@ -568,7 +568,7 @@ class StorageAdapter(
                     tvHiddenBadge.visibility = if (r.hasActivities) View.VISIBLE else View.GONE
                     if (r.hasActivities) {
                         tvHiddenBadge.text = "ACTIVE"
-                        tvHiddenBadge.setTextColor(Color.parseColor("#059669"))
+                        tvHiddenBadge.setTextColor(Color.parseColor("#6D5BD0"))
                         tvHiddenBadge.setBackgroundColor(Color.parseColor("#ECFDF5"))
                     }
                     ivIcon.tag = null
@@ -617,7 +617,7 @@ class StorageAdapter(
             val barColor = when {
                 pct >= 45.0 -> Color.parseColor("#EF4444")
                 pct >= 18.0 -> Color.parseColor("#F59E0B")
-                else -> Color.parseColor("#10B981")
+                else -> Color.parseColor("#7C6AE8")
             }
             pbOccupancy.progressTintList = ColorStateList.valueOf(barColor)
             tvPercent.setTextColor(barColor)

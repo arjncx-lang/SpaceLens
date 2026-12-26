@@ -30,7 +30,7 @@
                 android:paddingHorizontal="14dp"
                 android:paddingVertical="7dp"
                 android:text="Back"
-                android:textColor="#059669"
+                android:textColor="#6D5BD0"
                 android:textSize="12sp"
                 android:textStyle="bold"
                 android:visibility="gone" />
@@ -81,7 +81,7 @@
                 android:paddingHorizontal="12dp"
                 android:paddingVertical="7dp"
                 android:text="Hidden: ON"
-                android:textColor="#059669"
+                android:textColor="#6D5BD0"
                 android:textSize="12sp"
                 android:textStyle="bold"
                 android:visibility="gone" />
@@ -146,7 +146,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text=""
-                        android:textColor="#059669"
+                        android:textColor="#6D5BD0"
                         android:textSize="13sp"
                         android:textStyle="bold" />
                 </LinearLayout>
@@ -161,7 +161,7 @@
                     android:max="1000"
                     android:progress="0"
                     android:progressBackgroundTint="#E2E8F0"
-                    android:progressTint="#10B981" />
+                    android:progressTint="#7C6AE8" />
 
                 <TextView
                     android:id="@+id/tvScanStats"
@@ -331,7 +331,7 @@
                             android:layout_height="wrap_content"
                             android:layout_marginTop="8dp"
                             android:text="Browse Files"
-                            android:textColor="#064E3B"
+                            android:textColor="#3F3485"
                             android:textSize="15sp"
                             android:textStyle="bold" />
 
@@ -344,7 +344,7 @@
                             android:gravity="center"
                             android:maxLines="2"
                             android:text="Find big files · Frees space"
-                            android:textColor="#047857"
+                            android:textColor="#6D5BD0"
                             android:textSize="11sp" />
 
                         <TextView
@@ -356,7 +356,7 @@
                             android:paddingHorizontal="12dp"
                             android:paddingVertical="4dp"
                             android:text="..."
-                            android:textColor="#059669"
+                            android:textColor="#6D5BD0"
                             android:textSize="11.5sp"
                             android:textStyle="bold" />
                     </LinearLayout>
@@ -779,7 +779,7 @@
                     android:background="@drawable/bg_pill_active"
                     android:gravity="center"
                     android:paddingVertical="8dp"
-                    android:text="Auto-Clean"
+                    android:text="Auto-Clean All"
                     android:textColor="#FFFFFF"
                     android:textSize="11sp"
                     android:textStyle="bold" />
@@ -930,7 +930,7 @@
                     android:paddingHorizontal="12dp"
                     android:paddingVertical="5dp"
                     android:text="Up"
-                    android:textColor="#059669"
+                    android:textColor="#6D5BD0"
                     android:textSize="12sp"
                     android:textStyle="bold"
                     android:visibility="gone" />
@@ -992,7 +992,7 @@
                     android:paddingHorizontal="10dp"
                     android:paddingVertical="5dp"
                     android:text="All"
-                    android:textColor="#059669"
+                    android:textColor="#6D5BD0"
                     android:textSize="12sp"
                     android:textStyle="bold" />
 
