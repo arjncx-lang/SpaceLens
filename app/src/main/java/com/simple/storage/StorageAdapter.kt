@@ -103,6 +103,10 @@ class StorageAdapter(
     }
     private val failedThumbs = ConcurrentHashMap.newKeySet<String>()
 
+    private companion object {
+        val PAYLOAD_SELECTION = Any()
+    }
+
     var selectionMode: Boolean = false
         private set
     val selectedPaths = LinkedHashSet<String>()
@@ -140,7 +144,7 @@ class StorageAdapter(
         if (selectionMode == enabled && (!enabled || selectedPaths.isEmpty())) return
         selectionMode = enabled
         if (!enabled) selectedPaths.clear()
-        notifyDataSetChanged()
+        notifySelectionChanged()
         onSelectionChanged()
     }
 
@@ -151,7 +155,7 @@ class StorageAdapter(
         if (selectedPaths.isEmpty()) {
             selectionMode = false
         }
-        notifyDataSetChanged()
+        notifySelectionChanged()
         onSelectionChanged()
     }
 
@@ -164,7 +168,7 @@ class StorageAdapter(
         }
         if (added > 0) {
             selectionMode = true
-            notifyDataSetChanged()
+            notifySelectionChanged()
             onSelectionChanged()
         }
     }
@@ -173,7 +177,7 @@ class StorageAdapter(
         selectedPaths.clear()
         selectedPaths.addAll(paths)
         selectionMode = selectedPaths.isNotEmpty()
-        notifyDataSetChanged()
+        notifySelectionChanged()
         onSelectionChanged()
     }
 
@@ -197,6 +201,18 @@ class StorageAdapter(
 
     override fun onBindViewHolder(holder: Holder, position: Int) {
         holder.bind(rows[position])
+    }
+
+    override fun onBindViewHolder(holder: Holder, position: Int, payloads: MutableList<Any>) {
+        if (payloads.isNotEmpty() && payloads.all { it === PAYLOAD_SELECTION }) {
+            holder.bindSelection(rows[position])
+            return
+        }
+        super.onBindViewHolder(holder, position, payloads)
+    }
+
+    private fun notifySelectionChanged() {
+        if (rows.isNotEmpty()) notifyItemRangeChanged(0, rows.size, PAYLOAD_SELECTION)
     }
 
     override fun onViewRecycled(holder: Holder) {
@@ -361,7 +377,7 @@ class StorageAdapter(
         private val tvSize: TextView = view.findViewById(R.id.tvSize)
         private val tvSubtitle: TextView = view.findViewById(R.id.tvSubtitle)
         private val tvPercent: TextView = view.findViewById(R.id.tvPercent)
-        private val pbOccupancy: VintageVialBarView = view.findViewById(R.id.pbOccupancy)
+        private val pbOccupancy: ProgressBar = view.findViewById(R.id.pbOccupancy)
 
         init {
             iconContainer.clipToOutline = true
@@ -369,6 +385,26 @@ class StorageAdapter(
 
         fun clearPendingThumb() {
             ivIcon.tag = null
+        }
+
+        /** Updates only the checkbox, so toggling selection does not reload thumbnails or re-measure rows. */
+        fun bindSelection(row: DisplayRow) {
+            val selectablePath = rowPath(row)
+            if (selectionMode && selectablePath != null) {
+                cbSelect.visibility = View.VISIBLE
+                cbSelect.setOnCheckedChangeListener(null)
+                cbSelect.isChecked = selectablePath in selectedPaths
+                cbSelect.setOnCheckedChangeListener { _, _ -> toggleSelect(selectablePath) }
+            } else {
+                cbSelect.visibility = View.GONE
+            }
+            itemView.setOnClickListener {
+                if (selectionMode && selectablePath != null) {
+                    toggleSelect(selectablePath)
+                } else {
+                    onRowClick(row)
+                }
+            }
         }
 
         fun bind(row: DisplayRow) {
@@ -392,8 +428,8 @@ class StorageAdapter(
                     tvHiddenBadge.visibility = if (n.isHidden) View.VISIBLE else View.GONE
                     if (n.isHidden) {
                         tvHiddenBadge.text = "HIDDEN"
-                        tvHiddenBadge.setTextColor(Color.parseColor("#C05621"))
-                        tvHiddenBadge.setBackgroundColor(Color.parseColor("#F0EBE5"))
+                        tvHiddenBadge.setTextColor(Color.parseColor("#EA580C"))
+                        tvHiddenBadge.setBackgroundColor(Color.parseColor("#FFF7ED"))
                     }
                     tvSize.text = StorageScanner.formatBytes(n.sizeBytes)
 
@@ -519,10 +555,10 @@ class StorageAdapter(
 
                     val denom = row.maxAppBytes.coerceAtLeast(1L)
                     val pct = (a.totalBytes.toDouble() / denom.toDouble()) * 100.0
-                    val purple = Color.parseColor("#6D28D9")
                     tvPercent.text = String.format(Locale.US, "%.0f%%", pct)
-                    pbOccupancy.setVialProgress((pct * 10.0).toInt().coerceIn(0, 1000), purple)
-                    tvPercent.setTextColor(purple)
+                    pbOccupancy.progress = (pct * 10.0).toInt().coerceIn(0, 1000)
+                    pbOccupancy.progressTintList = ColorStateList.valueOf(Color.parseColor("#8B5CF6"))
+                    tvPercent.setTextColor(Color.parseColor("#8B5CF6"))
 
                     tvSubtitle.text = "App ${StorageScanner.formatBytes(a.appBytes)}  •  Data ${StorageScanner.formatBytes(a.dataBytes)}  •  Cache ${StorageScanner.formatBytes(a.cacheBytes)}"
                 }
@@ -532,8 +568,8 @@ class StorageAdapter(
                     tvHiddenBadge.visibility = if (r.hasActivities) View.VISIBLE else View.GONE
                     if (r.hasActivities) {
                         tvHiddenBadge.text = "ACTIVE"
-                        tvHiddenBadge.setTextColor(Color.parseColor("#2D7A6F"))
-                        tvHiddenBadge.setBackgroundColor(Color.parseColor("#F0EBE5"))
+                        tvHiddenBadge.setTextColor(Color.parseColor("#059669"))
+                        tvHiddenBadge.setBackgroundColor(Color.parseColor("#ECFDF5"))
                     }
                     ivIcon.tag = null
                     val appPad = (4 * context.resources.displayMetrics.density).toInt()
@@ -576,12 +612,14 @@ class StorageAdapter(
 
         private fun applyBar(pct: Double) {
             tvPercent.text = String.format(Locale.US, "%.1f%%", pct)
+            pbOccupancy.progress = (pct * 10.0).toInt().coerceIn(0, 1000)
+
             val barColor = when {
-                pct >= 45.0 -> Color.parseColor("#C05621")
-                pct >= 18.0 -> Color.parseColor("#D97706")
-                else -> Color.parseColor("#2D7A6F")
+                pct >= 45.0 -> Color.parseColor("#EF4444")
+                pct >= 18.0 -> Color.parseColor("#F59E0B")
+                else -> Color.parseColor("#10B981")
             }
-            pbOccupancy.setVialProgress((pct * 10.0).toInt().coerceIn(0, 1000), barColor)
+            pbOccupancy.progressTintList = ColorStateList.valueOf(barColor)
             tvPercent.setTextColor(barColor)
         }
     }

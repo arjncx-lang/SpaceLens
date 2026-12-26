@@ -63,6 +63,9 @@ class CleanSchedulerService : JobService() {
                         cleaned++
                     }
                 }
+                if (ShizukuHelper.hasPermission()) {
+                    ShizukuHelper.trimAllCachesSilently()
+                }
             } catch (_: Exception) {
             }
             postSummaryNotification(cleaned, freed)

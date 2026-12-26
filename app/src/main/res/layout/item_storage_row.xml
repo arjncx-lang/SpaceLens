@@ -2,28 +2,30 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
+    android:layout_marginBottom="8dp"
+    android:background="@drawable/bg_card"
     android:orientation="vertical"
-    android:paddingTop="10dp">
+    android:paddingHorizontal="14dp"
+    android:paddingVertical="11dp">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:paddingHorizontal="2dp">
+        android:orientation="horizontal">
 
         <CheckBox
             android:id="@+id/cbSelect"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginEnd="6dp"
-            android:buttonTint="#2D7A6F"
+            android:buttonTint="#10B981"
             android:visibility="gone" />
 
         <FrameLayout
             android:id="@+id/iconContainer"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
+            android:layout_width="42dp"
+            android:layout_height="42dp"
             android:layout_marginEnd="12dp"
             android:background="@drawable/bg_icon_box">
 
@@ -56,7 +58,7 @@
                     android:ellipsize="middle"
                     android:singleLine="true"
                     android:text="Name"
-                    android:textColor="#1A1A1A"
+                    android:textColor="#1E293B"
                     android:textSize="14sp"
                     android:textStyle="bold" />
 
@@ -65,11 +67,11 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="6dp"
-                    android:background="#F0EBE5"
-                    android:paddingHorizontal="6dp"
-                    android:paddingVertical="1dp"
+                    android:background="#FFF7ED"
+                    android:paddingHorizontal="7dp"
+                    android:paddingVertical="2dp"
                     android:text="HIDDEN"
-                    android:textColor="#C05621"
+                    android:textColor="#EA580C"
                     android:textSize="9sp"
                     android:textStyle="bold"
                     android:visibility="gone" />
@@ -83,7 +85,7 @@
                 android:ellipsize="middle"
                 android:singleLine="true"
                 android:text="Details"
-                android:textColor="#6B6B6B"
+                android:textColor="#64748B"
                 android:textSize="11.5sp" />
         </LinearLayout>
 
@@ -99,7 +101,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="0 B"
-                android:textColor="#1A1A1A"
+                android:textColor="#1E293B"
                 android:textSize="13sp"
                 android:textStyle="bold" />
 
@@ -109,21 +111,20 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="1dp"
                 android:text="0.0%"
-                android:textColor="#2D7A6F"
+                android:textColor="#059669"
                 android:textSize="11sp"
                 android:textStyle="bold" />
         </LinearLayout>
     </LinearLayout>
 
-    <com.simple.storage.VintageVialBarView
+    <ProgressBar
         android:id="@+id/pbOccupancy"
+        style="?android:attr/progressBarStyleHorizontal"
         android:layout_width="match_parent"
-        android:layout_height="8dp"
-        android:layout_marginTop="7dp" />
-
-    <View
-        android:layout_width="match_parent"
-        android:layout_height="1dp"
-        android:layout_marginTop="9dp"
-        android:background="#E5E7EB" />
+        android:layout_height="5dp"
+        android:layout_marginTop="8dp"
+        android:max="1000"
+        android:progress="0"
+        android:progressBackgroundTint="#E2E8F0"
+        android:progressTint="#10B981" />
 </LinearLayout>

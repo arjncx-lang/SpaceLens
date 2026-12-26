@@ -9,6 +9,9 @@ import android.os.Environment
 import android.os.Process
 import android.os.StatFs
 import android.os.storage.StorageManager
+import android.os.SystemClock
+import android.system.Os
+import android.system.OsConstants
 import java.io.File
 import java.io.FileInputStream
 import java.io.RandomAccessFile
@@ -107,7 +110,9 @@ data class ScanResult(
     val hiddenAndJunk: List<StorageNode>,
     val extensionGroups: List<ExtensionGroup>,
     val allFiles: List<StorageNode>,
-    val emptyDirs: List<StorageNode>
+    val emptyDirs: List<StorageNode>,
+    /** Directory path -> node, so later tools can reuse sizes instead of walking the disk again. */
+    val directoryIndex: Map<String, StorageNode> = emptyMap()
 )
 
 object StorageScanner {
@@ -125,7 +130,8 @@ object StorageScanner {
         val hiddenAndJunkList = ArrayList<StorageNode>(512)
         val emptyDirsList = ArrayList<StorageNode>(128)
         val extBuckets = HashMap<String, MutableList<StorageNode>>(64)
-        var progressCounter = 0
+        val directoryIndex = HashMap<String, StorageNode>(1024)
+        var lastProgressAt = 0L
 
         fun walk(dir: File, parentNode: StorageNode?, ancestorHidden: Boolean): StorageNode {
             val dirName = dir.name.ifEmpty { dir.path }
@@ -138,28 +144,37 @@ object StorageScanner {
                 parent = parentNode
             )
 
-            val canonical = try {
-                dir.canonicalPath
-            } catch (_: Exception) {
-                dir.absolutePath
+            // Symlinks are skipped below, so the absolute path is enough to detect revisits.
+            // canonicalPath would resolve every component through the filesystem on each directory.
+            if (!visitedCanonical.add(dir.absolutePath)) {
+                return node
             }
-            if (!visitedCanonical.add(canonical)) {
+            directoryIndex[node.path] = node
+
+            if (Thread.currentThread().isInterrupted) {
                 return node
             }
 
-            progressCounter++
-            if (progressCounter % 50 == 0) {
-                onProgress?.invoke(dir.name)
+            if (onProgress != null) {
+                val now = SystemClock.elapsedRealtime()
+                if (now - lastProgressAt >= 200L) {
+                    lastProgressAt = now
+                    onProgress.invoke(dir.name)
+                }
             }
 
             val entries = dir.listFiles() ?: return node
             for (child in entries) {
-                try {
-                    if (Files.isSymbolicLink(child.toPath())) continue
+                // One lstat gives type, symlink flag and size; isDirectory/isFile/length would stat again.
+                val st = try {
+                    Os.lstat(child.path)
                 } catch (_: Exception) {
+                    continue
                 }
+                val mode = st.st_mode
+                if (OsConstants.S_ISLNK(mode)) continue
 
-                if (child.isDirectory) {
+                if (OsConstants.S_ISDIR(mode)) {
                     val childNode = walk(child, node, selfHidden)
                     node.children.add(childNode)
                     node.sizeBytes += childNode.sizeBytes
@@ -173,8 +188,8 @@ object StorageScanner {
                     if (childNode.name.startsWith(".") || childNode.sizeBytes == 0L) {
                         hiddenAndJunkList.add(childNode)
                     }
-                } else if (child.isFile) {
-                    val len = child.length().coerceAtLeast(0L)
+                } else if (OsConstants.S_ISREG(mode)) {
+                    val len = st.st_size.coerceAtLeast(0L)
                     val fileHidden = selfHidden || child.name.startsWith(".")
                     val fileNode = StorageNode(
                         path = child.absolutePath,
@@ -241,7 +256,8 @@ object StorageScanner {
             hiddenAndJunk = hiddenAndJunkList,
             extensionGroups = extGroups,
             allFiles = allFiles,
-            emptyDirs = emptyDirsList
+            emptyDirs = emptyDirsList,
+            directoryIndex = directoryIndex
         )
     }
 
@@ -262,6 +278,7 @@ object StorageScanner {
         val byPartial = HashMap<String, MutableList<StorageNode>>()
         for ((size, group) in bySize) {
             if (group.size < 2) continue
+            if (Thread.currentThread().isInterrupted) break
             for (node in group) {
                 val pHash = partialHash(File(node.path), size) ?: continue
                 byPartial.getOrPut("$size:$pHash") { ArrayList(2) }.add(node)
@@ -269,8 +286,15 @@ object StorageScanner {
         }
 
         val byFull = HashMap<String, MutableList<StorageNode>>()
-        for ((_, group) in byPartial) {
+        for ((partialKey, group) in byPartial) {
             if (group.size < 2) continue
+            if (Thread.currentThread().isInterrupted) break
+            // At or below 8 KB the partial hash already read every byte (head 4 KB + tail 4 KB),
+            // so a second full read cannot separate anything the partial hash did not.
+            if (group[0].sizeBytes <= PARTIAL_COVERS_WHOLE_FILE) {
+                byFull[partialKey] = group
+                continue
+            }
             for (node in group) {
                 val full = fullSha256(File(node.path)) ?: continue
                 byFull.getOrPut("${node.sizeBytes}:$full") { ArrayList(2) }.add(node)
@@ -293,21 +317,47 @@ object StorageScanner {
             .toList()
     }
 
+    private const val PARTIAL_COVERS_WHOLE_FILE = 8192L
+
+    private val digestLocal = ThreadLocal.withInitial { MessageDigest.getInstance("SHA-256") }
+    private val partialBufLocal = ThreadLocal.withInitial { ByteArray(8192) }
+    private val fullBufLocal = ThreadLocal.withInitial { ByteArray(64 * 1024) }
+    private val HEX = "0123456789abcdef"
+
+    private fun toHex(bytes: ByteArray): String {
+        val out = CharArray(bytes.size * 2)
+        for (i in bytes.indices) {
+            val v = bytes[i].toInt() and 0xff
+            out[i * 2] = HEX[v ushr 4]
+            out[i * 2 + 1] = HEX[v and 0x0f]
+        }
+        return String(out)
+    }
+
     private fun partialHash(file: File, size: Long): String? {
         return try {
-            val md = MessageDigest.getInstance("SHA-256")
-            RandomAccessFile(file, "r").use { raf ->
-                val buf = ByteArray(4096)
-                val headRead = raf.read(buf)
-                if (headRead > 0) md.update(buf, 0, headRead)
-                if (size > 4096L) {
-                    val tailOffset = (size - 4096L).coerceAtLeast(0L)
-                    raf.seek(tailOffset)
-                    val tailRead = raf.read(buf)
+            val md = digestLocal.get()!!
+            md.reset()
+            val buf = partialBufLocal.get()!!
+            if (size <= PARTIAL_COVERS_WHOLE_FILE) {
+                // Small file: hash the whole content in one sequential read.
+                FileInputStream(file).use { fis ->
+                    while (true) {
+                        val n = fis.read(buf)
+                        if (n <= 0) break
+                        md.update(buf, 0, n)
+                    }
+                }
+            } else {
+                RandomAccessFile(file, "r").use { raf ->
+                    val headRead = raf.read(buf, 0, 4096)
+                    if (headRead > 0) md.update(buf, 0, headRead)
+                    raf.seek(size - 4096L)
+                    val tailRead = raf.read(buf, 0, 4096)
                     if (tailRead > 0) md.update(buf, 0, tailRead)
                 }
             }
-            md.digest().joinToString("") { "%02x".format(it) }
+            toHex(md.digest())
         } catch (_: Exception) {
             null
         }
@@ -315,8 +365,9 @@ object StorageScanner {
 
     private fun fullSha256(file: File): String? {
         return try {
-            val md = MessageDigest.getInstance("SHA-256")
-            val buf = ByteArray(8192)
+            val md = digestLocal.get()!!
+            md.reset()
+            val buf = fullBufLocal.get()!!
             FileInputStream(file).use { fis ->
                 while (true) {
                     val n = fis.read(buf)
@@ -324,7 +375,7 @@ object StorageScanner {
                     md.update(buf, 0, n)
                 }
             }
-            md.digest().joinToString("") { "%02x".format(it) }
+            toHex(md.digest())
         } catch (_: Exception) {
             null
         }
@@ -334,7 +385,11 @@ object StorageScanner {
      * SD Maid style Corpse Finder:
      * Finds orphaned app folders in Android/data, Android/obb, Android/media + empty folders.
      */
-    fun findCorpses(context: Context, emptyDirs: List<StorageNode>): List<CorpseItem> {
+    fun findCorpses(
+        context: Context,
+        emptyDirs: List<StorageNode>,
+        directoryIndex: Map<String, StorageNode> = emptyMap()
+    ): List<CorpseItem> {
         val pm = context.packageManager
         val installed = pm.getInstalledApplications(PackageManager.MATCH_ALL)
             .mapTo(HashSet()) { it.packageName }
@@ -356,7 +411,7 @@ object StorageScanner {
                             path = dir.absolutePath,
                             name = pkg,
                             reason = "$label (uninstalled app)",
-                            sizeBytes = dirSizeFast(dir)
+                            sizeBytes = directoryIndex[dir.absolutePath]?.sizeBytes ?: dirSizeFast(dir)
                         )
                     )
                 }
@@ -383,7 +438,7 @@ object StorageScanner {
     /**
      * External app caches + thumbnails that SpaceLens can delete directly & safely.
      */
-    fun findExternalCaches(): List<ExternalCacheItem> {
+    fun findExternalCaches(directoryIndex: Map<String, StorageNode> = emptyMap()): List<ExternalCacheItem> {
         val root = Environment.getExternalStorageDirectory()
         val results = ArrayList<ExternalCacheItem>()
 
@@ -396,8 +451,9 @@ object StorageScanner {
                 File(pkgDir, "files/cache")
             )
             for (c in cacheCandidates) {
-                if (c.exists() && c.isDirectory) {
-                    val bytes = dirSizeFast(c)
+                val known = directoryIndex[c.absolutePath]
+                if (known != null || (c.exists() && c.isDirectory)) {
+                    val bytes = known?.sizeBytes ?: dirSizeFast(c)
                     if (bytes > 0L) {
                         results.add(
                             ExternalCacheItem(
@@ -418,8 +474,9 @@ object StorageScanner {
             File(root, "Movies/.thumbnails")
         )
         for (td in thumbDirs) {
-            if (td.exists() && td.isDirectory) {
-                val bytes = dirSizeFast(td)
+            val known = directoryIndex[td.absolutePath]
+            if (known != null || (td.exists() && td.isDirectory)) {
+                val bytes = known?.sizeBytes ?: dirSizeFast(td)
                 if (bytes > 0L) {
                     results.add(
                         ExternalCacheItem(
@@ -481,10 +538,19 @@ object StorageScanner {
         val stack = ArrayDeque<File>()
         stack.addLast(dir)
         while (stack.isNotEmpty()) {
+            if (Thread.currentThread().isInterrupted) break
             val cur = stack.removeLast()
             val files = cur.listFiles() ?: continue
             for (f in files) {
-                if (f.isDirectory) stack.addLast(f) else total += f.length().coerceAtLeast(0L)
+                val st = try {
+                    Os.lstat(f.path)
+                } catch (_: Exception) {
+                    continue
+                }
+                if (OsConstants.S_ISLNK(st.st_mode)) continue
+                if (OsConstants.S_ISDIR(st.st_mode)) stack.addLast(f) else if (OsConstants.S_ISREG(st.st_mode)) {
+                    total += st.st_size.coerceAtLeast(0L)
+                }
             }
         }
         return total
